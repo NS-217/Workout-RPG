@@ -1,0 +1,1338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>THE SYSTEM — Year Hunter Fitness Campaign</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script>
+tailwind.config={theme:{extend:{fontFamily:{sys:['Orbitron','monospace'],body:['Rajdhani','sans-serif']}}}}
+</script>
+<style>
+:root{--bg:#04060e;--panel:#080c1a;--panel-inner:#0b1022;--cyan:#00d4ff;--cyan-dim:rgba(0,212,255,.15);--cyan-mid:rgba(0,212,255,.4);--cyan-glow:rgba(0,212,255,.6);--purple:#8b5cf6;--purple-dim:rgba(139,92,246,.2);--red:#ef4444;--red-dim:rgba(239,68,68,.15);--green:#22c55e;--green-dim:rgba(34,197,94,.15);--amber:#f59e0b;--text:#e2e8f0;--text-sec:#94a3b8;--text-dim:#64748b;--border:rgba(0,212,255,.12)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:'Rajdhani',sans-serif;min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,212,255,.02) 1px,transparent 1px),linear-gradient(90deg,rgba(0,212,255,.02) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0}
+body::after{content:'';position:fixed;inset:0;background:radial-gradient(ellipse at 20% 20%,rgba(0,212,255,.06) 0%,transparent 50%),radial-gradient(ellipse at 80% 80%,rgba(139,92,246,.04) 0%,transparent 50%);pointer-events:none;z-index:0}
+
+/* Scanline overlay */
+.scanlines{position:fixed;inset:0;pointer-events:none;z-index:9998;overflow:hidden}
+.scanlines::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.08) 2px,rgba(0,0,0,.08) 4px);animation:scanMove 8s linear infinite}
+@keyframes scanMove{0%{transform:translateY(0)}100%{transform:translateY(4px)}}
+
+/* System panel with corner brackets */
+.sys-panel{position:relative;background:linear-gradient(135deg,var(--panel),var(--panel-inner));border:1px solid var(--border);box-shadow:0 0 20px rgba(0,212,255,.05),inset 0 1px 0 rgba(0,212,255,.05)}
+.sys-panel::before,.sys-panel::after{content:'';position:absolute;width:14px;height:14px;pointer-events:none}
+.sys-panel::before{top:-1px;left:-1px;border-top:2px solid var(--cyan);border-left:2px solid var(--cyan)}
+.sys-panel::after{bottom:-1px;right:-1px;border-bottom:2px solid var(--cyan);border-right:2px solid var(--cyan)}
+.sys-panel .corner-tr,.sys-panel .corner-bl{position:absolute;width:14px;height:14px;pointer-events:none}
+.sys-panel .corner-tr{top:-1px;right:-1px;border-top:2px solid var(--cyan);border-right:2px solid var(--cyan)}
+.sys-panel .corner-bl{bottom:-1px;left:-1px;border-bottom:2px solid var(--cyan);border-left:2px solid var(--cyan)}
+
+/* Panel variants */
+.sys-panel-purple{border-color:var(--purple-dim);box-shadow:0 0 20px rgba(139,92,246,.05)}
+.sys-panel-purple::before{border-color:var(--purple)}
+.sys-panel-purple::after{border-color:var(--purple)}
+.sys-panel-purple .corner-tr{border-color:var(--purple)}
+.sys-panel-purple .corner-bl{border-color:var(--purple)}
+
+.sys-panel-red{border-color:var(--red-dim)}
+.sys-panel-red::before{border-color:var(--red)}
+.sys-panel-red::after{border-color:var(--red)}
+.sys-panel-red .corner-tr{border-color:var(--red)}
+.sys-panel-red .corner-bl{border-color:var(--red)}
+
+/* Header styling */
+.sys-header{display:flex;align-items:center;gap:8px;padding-bottom:8px;margin-bottom:12px;border-bottom:1px solid var(--border)}
+.sys-header i{color:var(--cyan);font-size:14px;filter:drop-shadow(0 0 6px var(--cyan))}
+.sys-header span{font-family:'Orbitron',monospace;font-size:11px;font-weight:700;letter-spacing:3px;color:var(--cyan);text-shadow:0 0 10px var(--cyan-glow)}
+.sys-header-purple i{color:var(--purple);filter:drop-shadow(0 0 6px var(--purple))}
+.sys-header-purple span{color:var(--purple);text-shadow:0 0 10px rgba(139,92,246,.5)}
+.sys-header-red i{color:var(--red);filter:drop-shadow(0 0 6px var(--red))}
+.sys-header-red span{color:var(--red);text-shadow:0 0 10px rgba(239,68,68,.5)}
+
+/* Stat blocks in STATUS */
+.stat-block{display:flex;align-items:center;gap:8px;padding:6px 0}
+.stat-label{font-family:'Orbitron',monospace;font-size:11px;font-weight:600;letter-spacing:2px;color:var(--cyan);width:36px;text-shadow:0 0 8px rgba(0,212,255,.4)}
+.stat-value{font-family:'Orbitron',monospace;font-size:18px;font-weight:700;color:#fff}
+.stat-bonus{font-family:'Orbitron',monospace;font-size:13px;font-weight:500;color:var(--green)}
+
+/* Quest notification items */
+.quest-item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(0,212,255,.06);transition:all .2s}
+.quest-item:last-child{border-bottom:none}
+.quest-checkbox{width:18px;height:18px;border:2px solid var(--cyan-mid);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .25s;flex-shrink:0}
+.quest-checkbox:hover{border-color:var(--cyan);box-shadow:0 0 10px var(--cyan-dim)}
+.quest-checkbox.checked{background:var(--cyan);border-color:var(--cyan)}
+.quest-checkbox.checked i{color:var(--bg);font-size:10px}
+.quest-checkbox.readonly{cursor:default;pointer-events:none;opacity:.85}
+.quest-checkbox.readonly:hover{border-color:var(--cyan-mid);box-shadow:none}
+
+/* Set buttons */
+.set-btn{width:34px;height:34px;border:1px solid var(--cyan-mid);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .2s;font-family:'Orbitron',monospace;font-size:10px;font-weight:600;color:var(--text-sec);background:transparent;position:relative}
+.set-btn:hover{border-color:var(--cyan);color:var(--cyan);box-shadow:0 0 12px var(--cyan-dim)}
+.set-btn.done{background:var(--cyan);border-color:var(--cyan);color:var(--bg);animation:setFlash .3s ease}
+@keyframes setFlash{0%{transform:scale(1)}50%{transform:scale(1.2);box-shadow:0 0 20px var(--cyan-glow)}100%{transform:scale(1)}}
+
+/* XP bar */
+.sys-bar{height:4px;background:rgba(0,212,255,.1);position:relative;overflow:hidden}
+.sys-bar-fill{height:100%;background:linear-gradient(90deg,var(--cyan),rgba(0,212,255,.7));transition:width .6s cubic-bezier(.4,0,.2,1);box-shadow:0 0 8px var(--cyan-glow)}
+.sys-bar-fill::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.3),transparent);animation:barShimmer 2s infinite}
+@keyframes barShimmer{0%{transform:translateX(-100%)}100%{transform:translateX(200%)}}
+
+/* Nav */
+.nav-btn{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 12px;cursor:pointer;transition:all .2s;color:var(--text-sec);border:none;background:transparent;font-family:'Orbitron',monospace;font-size:9px;font-weight:600;letter-spacing:1px}
+.nav-btn:hover{color:var(--cyan)}
+.nav-btn.active{color:var(--cyan);text-shadow:0 0 10px var(--cyan-glow)}
+.nav-btn.active i{filter:drop-shadow(0 0 8px var(--cyan-glow))}
+
+/* Toast */
+.sys-toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);background:var(--panel);border:1px solid var(--cyan-mid);box-shadow:0 0 30px rgba(0,212,255,.15);padding:10px 20px;z-index:10000;animation:toastIn .3s ease,toastOut .3s ease 2.5s forwards;font-family:'Rajdhani',sans-serif;max-width:90vw}
+.sys-toast::before{content:'';position:absolute;top:-1px;left:-1px;width:10px;height:10px;border-top:2px solid var(--cyan);border-left:2px solid var(--cyan)}
+@keyframes toastIn{from{opacity:0;transform:translateX(-50%) translateY(-20px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+@keyframes toastOut{to{opacity:0;transform:translateX(-50%) translateY(-20px)}}
+
+/* XP popup */
+.xp-float{position:fixed;pointer-events:none;font-family:'Orbitron',monospace;font-size:12px;font-weight:700;color:var(--cyan);text-shadow:0 0 10px var(--cyan-glow);animation:floatUp 1s ease forwards;z-index:10001}
+@keyframes floatUp{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-35px)}}
+
+/* Celebration overlay */
+.sys-overlay{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(4,6,14,.92);animation:overlayIn .4s ease}
+@keyframes overlayIn{from{opacity:0}to{opacity:1}}
+.sys-overlay-title{font-family:'Orbitron',monospace;font-size:36px;font-weight:900;color:var(--cyan);text-shadow:0 0 40px var(--cyan-glow),0 0 80px rgba(0,212,255,.3);animation:titlePulse 1.5s ease infinite}
+@keyframes titlePulse{0%,100%{text-shadow:0 0 40px var(--cyan-glow),0 0 80px rgba(0,212,255,.3)}50%{text-shadow:0 0 60px var(--cyan-glow),0 0 120px rgba(0,212,255,.4)}}
+
+/* Particles */
+.sys-particle{position:fixed;width:2px;height:2px;background:var(--cyan);border-radius:50%;pointer-events:none;z-index:10002;box-shadow:0 0 4px var(--cyan)}
+@keyframes particleBurst{0%{opacity:1;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(var(--px),var(--py)) scale(0)}}
+
+/* Floating ambient particles */
+.ambient-particle{position:fixed;width:2px;height:2px;background:var(--cyan);border-radius:50%;pointer-events:none;z-index:1;opacity:0;animation:ambFloat var(--dur) var(--delay) infinite}
+@keyframes ambFloat{0%{opacity:0;transform:translateY(100vh) translateX(0)}10%{opacity:.4}90%{opacity:.4}100%{opacity:0;transform:translateY(-10vh) translateX(var(--drift))}}
+
+/* Penalty text */
+.penalty-text{color:var(--red);font-size:12px;font-weight:600;letter-spacing:1px;text-shadow:0 0 8px rgba(239,68,68,.3)}
+
+/* Day card */
+.day-card{position:relative;background:var(--panel);border:1px solid var(--border);padding:10px 12px;cursor:pointer;transition:all .25s}
+.day-card::before,.day-card::after{content:'';position:absolute;width:8px;height:8px;pointer-events:none}
+.day-card::before{top:-1px;left:-1px;border-top:1px solid var(--cyan-mid);border-left:1px solid var(--cyan-mid)}
+.day-card::after{bottom:-1px;right:-1px;border-bottom:1px solid var(--cyan-mid);border-right:1px solid var(--cyan-mid)}
+.day-card:hover{border-color:var(--cyan-mid);background:var(--panel-inner)}
+.day-card.active{border-color:var(--cyan);box-shadow:0 0 20px rgba(0,212,255,.1)}
+.day-card.completed{border-color:rgba(34,197,94,.3)}
+.day-card.completed::before{border-color:var(--green)}
+.day-card.completed::after{border-color:var(--green)}
+
+/* Weight input */
+.sys-input{background:var(--panel-inner);border:1px solid var(--border);padding:6px 10px;color:var(--text);font-family:'Orbitron',monospace;font-size:14px;text-align:center;outline:none;transition:border-color .2s;width:80px}
+.sys-input:focus{border-color:var(--cyan);box-shadow:0 0 10px var(--cyan-dim)}
+
+.sys-btn{background:transparent;border:1px solid var(--cyan);color:var(--cyan);font-family:'Orbitron',monospace;font-size:10px;font-weight:700;letter-spacing:2px;padding:8px 20px;cursor:pointer;transition:all .2s;text-transform:uppercase}
+.sys-btn:hover{background:var(--cyan);color:var(--bg);box-shadow:0 0 20px var(--cyan-dim)}
+
+/* Achievement */
+.ach-card{display:flex;align-items:center;gap:10px;padding:8px;border:1px solid var(--border);background:var(--panel);transition:all .2s}
+.ach-card.unlocked{border-color:var(--cyan-mid);background:rgba(0,212,255,.03)}
+.ach-card.locked{opacity:.3;filter:grayscale(.8)}
+
+
+/* Readability tune: muted labels and subtitles remain subtle but have stronger contrast */
+.text-xs, .text-sm { text-rendering: optimizeLegibility; }
+.sys-panel p[style*="var(--text-sec)"],
+.sys-panel span[style*="var(--text-sec)"],
+.sys-panel div[style*="var(--text-sec)"]{ color:var(--text-sec)!important; }
+.sys-panel p[style*="var(--text-dim)"],
+.sys-panel span[style*="var(--text-dim)"],
+.sys-panel div[style*="var(--text-dim)"]{ color:var(--text-dim)!important; }
+
+/* Scrollbar */
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--cyan-dim);border-radius:2px}
+
+@media(min-width:768px){.mobile-only{display:none!important}}
+</style>
+</head>
+<body>
+<div class="scanlines"></div>
+
+<!-- Ambient particles -->
+<div id="ambient"></div>
+
+<!-- App -->
+<div id="app" class="relative z-10 max-w-lg mx-auto min-h-screen flex flex-col pb-20"></div>
+
+<!-- Bottom Nav -->
+<nav id="bottom-nav" class="fixed bottom-0 left-0 right-0 z-50 border-t" style="background:rgba(4,6,14,.95);backdrop-filter:blur(12px);border-color:var(--border);display:none">
+<div class="max-w-lg mx-auto flex justify-around py-2">
+<button class="nav-btn active" data-view="today"><i class="fas fa-bolt fa-lg"></i><span>STATUS</span></button>
+<button class="nav-btn" data-view="week"><i class="fas fa-calendar-days fa-lg"></i><span>SCHEDULE</span></button>
+<button class="nav-btn" data-view="campaign"><i class="fas fa-map-location-dot fa-lg"></i><span>MAP</span></button>
+<button class="nav-btn" data-view="profile"><i class="fas fa-id-badge fa-lg"></i><span>LOG</span></button>
+</div>
+</nav>
+
+<div id="toast-box"></div>
+
+<script>
+// ========== WORKOUT DATA ==========
+const QUESTS={
+  pushA:{id:'pushA',name:'FORGE OF IRON',subtitle:'Chest / Shoulders / Triceps',type:'push',icon:'fa-hand-fist',color:'#ef4444',
+    exercises:[
+      {name:'Dumbbell Floor Press',sets:4,reps:'8-10',muscle:'Chest'},
+      {name:'Dumbbell Incline Press',sets:3,reps:'10-12',muscle:'Upper Chest'},
+      {name:'Dumbbell Overhead Press',sets:4,reps:'8-10',muscle:'Shoulders'},
+      {name:'Dumbbell Lateral Raise',sets:3,reps:'12-15',muscle:'Side Delts'},
+      {name:'Dumbbell Tricep Extension',sets:3,reps:'10-12',muscle:'Triceps'},
+      {name:'Dumbbell Tricep Kickback',sets:3,reps:'10-12',muscle:'Triceps'}
+    ]},
+  pullA:{id:'pullA',name:'CHAINS OF POWER',subtitle:'Back / Biceps',type:'pull',icon:'fa-link',color:'#0d9488',
+    exercises:[
+      {name:'Dumbbell Bent Over Row',sets:4,reps:'8-10',muscle:'Back'},
+      {name:'Dumbbell Single Arm Row',sets:3,reps:'10-12',muscle:'Back'},
+      {name:'Dumbbell Pullover',sets:3,reps:'10-12',muscle:'Lats'},
+      {name:'Dumbbell Bicep Curl',sets:4,reps:'8-10',muscle:'Biceps'},
+      {name:'Dumbbell Hammer Curl',sets:3,reps:'10-12',muscle:'Brachialis'},
+      {name:'Dumbbell Reverse Curl',sets:3,reps:'10-12',muscle:'Forearms'}
+    ]},
+  legsA:{id:'legsA',name:'PILLARS OF THE COLOSSUS',subtitle:'Quads / Hamstrings / Calves',type:'legs',icon:'fa-person-walking',color:'#d97706',
+    exercises:[
+      {name:'Dumbbell Goblet Squat',sets:4,reps:'8-10',muscle:'Quads'},
+      {name:'Dumbbell Romanian Deadlift',sets:4,reps:'8-10',muscle:'Hamstrings'},
+      {name:'Dumbbell Lunges',sets:3,reps:'10-12',muscle:'Quads/Glutes'},
+      {name:'Dumbbell Calf Raise',sets:4,reps:'15-20',muscle:'Calves'},
+      {name:'Dumbbell Step-ups',sets:3,reps:'10-12',muscle:'Quads'}
+    ]},
+  pushB:{id:'pushB',name:'ANVIL OF STORMS',subtitle:'Chest / Shoulders / Triceps',type:'push',icon:'fa-hand-fist',color:'#ef4444',
+    exercises:[
+      {name:'Dumbbell Flat Fly',sets:3,reps:'10-12',muscle:'Chest'},
+      {name:'Dumbbell Arnold Press',sets:4,reps:'8-10',muscle:'Shoulders'},
+      {name:'Dumbbell Front Raise',sets:3,reps:'12-15',muscle:'Front Delts'},
+      {name:'Dumbbell Close Grip Press',sets:3,reps:'10-12',muscle:'Triceps'},
+      {name:'Dumbbell Overhead Tricep Ext',sets:3,reps:'10-12',muscle:'Triceps'},
+      {name:'Push-ups',sets:3,reps:'To Failure',muscle:'Chest/Triceps'}
+    ]},
+  pullB:{id:'pullB',name:'TIDES OF MIGHT',subtitle:'Back / Biceps / Rear Delts',type:'pull',icon:'fa-link',color:'#0d9488',
+    exercises:[
+      {name:'Dumbbell Renegade Row',sets:4,reps:'8-10',muscle:'Back/Core'},
+      {name:'Dumbbell Shrugs',sets:3,reps:'12-15',muscle:'Traps'},
+      {name:'Dumbbell Reverse Fly',sets:3,reps:'12-15',muscle:'Rear Delts'},
+      {name:'Dumbbell Concentration Curl',sets:3,reps:'10-12',muscle:'Biceps'},
+      {name:'Dumbbell Zottman Curl',sets:3,reps:'10-12',muscle:'Biceps/Forearms'},
+      {name:'Dumbbell Wrist Curl',sets:3,reps:'15-20',muscle:'Forearms'}
+    ]},
+  legsB:{id:'legsB',name:"TITAN'S FOUNDATION",subtitle:'Glutes / Hamstrings / Quads',type:'legs',icon:'fa-person-walking',color:'#d97706',
+    exercises:[
+      {name:'Dumbbell Sumo Squat',sets:4,reps:'8-10',muscle:'Quads/Glutes'},
+      {name:'Dumbbell Single Leg RDL',sets:3,reps:'10-12',muscle:'Hamstrings'},
+      {name:'Dumbbell Bulgarian Split Squat',sets:3,reps:'10-12',muscle:'Quads'},
+      {name:'Dumbbell Calf Raise',sets:4,reps:'15-20',muscle:'Calves'},
+      {name:'Dumbbell Glute Bridge',sets:3,reps:'12-15',muscle:'Glutes'}
+    ]},
+  core:{id:'core',name:'CORE TEMPERING',subtitle:'Abs / Obliques / Stability',type:'core',icon:'fa-fire',color:'#e11d48',
+    exercises:[
+      {name:'Plank',sets:3,reps:'45-60s',muscle:'Core'},
+      {name:'Bicycle Crunches',sets:3,reps:'20',muscle:'Obliques'},
+      {name:'Leg Raises',sets:3,reps:'15',muscle:'Lower Abs'},
+      {name:'Russian Twist',sets:3,reps:'20',muscle:'Obliques'},
+      {name:'Dead Bug',sets:3,reps:'12',muscle:'Core Stability'}
+    ]},
+  rest:{id:'rest',name:'RESTORATION PROTOCOL',subtitle:'Rest / Recover / Record',type:'rest',icon:'fa-moon',color:'#64748b',exercises:[]}
+};
+
+const SCHEDULE=['pushA','pullA','legsA','pushB','pullB','legsB','rest'];
+const DAY_NAMES=['SAT','SUN','MON','TUE','WED','THU','FRI'];
+const CAMPAIGN_WEEKS=52;
+const WEEKS_PER_MONTH=4;
+const PHASES=[
+  {name:'FOUNDATION ARC',weeks:Array.from({length:13},(_,i)=>i+1),desc:'Weeks 1-13: form, consistency, base strength',color:'#64748b'},
+  {name:'GROWTH ARC',weeks:Array.from({length:13},(_,i)=>i+14),desc:'Weeks 14-26: hypertrophy, progressive workload, lean bulk rhythm',color:'#8b5cf6'},
+  {name:'DISCIPLINE ARC',weeks:Array.from({length:13},(_,i)=>i+27),desc:'Weeks 27-39: conditioning, diet control, resilience',color:'#0d9488'},
+  {name:'APEX ARC',weeks:Array.from({length:13},(_,i)=>i+40),desc:'Weeks 40-52: refinement, peak discipline, final trial',color:'#ef4444'}
+];
+const MONTH_ARCS=[
+  'AWAKENING','CONSISTENCY','FOUNDATION','GROWTH','STRENGTH','DISCIPLINE',
+  'ENDURANCE','CONTROL','RESILIENCE','REFINEMENT','APEX PREPARATION','MONARCH TRIAL','FINAL ASCENT'
+];
+
+const LEVEL_STEP_BASE=900;
+const LEVEL_CAP=50;
+const LEVEL_UNLOCKS=[
+  {level:1,job:'Novice Hunter',title:'The One Who Took the First Step',unlock:'System Access',desc:'Year campaign initialized. Daily actions build the foundation.'},
+  {level:2,job:'Novice Hunter',title:'Awakened Trainee',unlock:'Daily Rank Awareness',desc:'Daily rank shows execution quality without inflating status.'},
+  {level:3,job:'Iron Initiate',title:'The One Who Overcame Inertia',unlock:'Weekly Review Growth',desc:'Weekly evidence becomes the source of attribute growth.'},
+  {level:5,job:'Disciple of Iron',title:'Disciple of Iron',unlock:'Monthly Boss Intel',desc:'Monthly bosses become milestone validation gates.'},
+  {level:7,job:'Iron Warrior',title:'Iron-Willed Hunter',unlock:'Quarterly Arc Gate',desc:'Quarterly bosses mark major campaign transitions.'},
+  {level:10,job:'Shadow Soldier',title:'Shadow Forged',unlock:'Growth Arc Recognition',desc:'The protocol now expects sustained workout and diet discipline.'},
+  {level:13,job:'Elite Hunter',title:'Monarch of Strength',unlock:'Mid-Year Review',desc:'Long-term consistency and bodyweight trend start to matter more.'},
+  {level:16,job:'Elite Forged',title:'The One Who Defied Limits',unlock:'Apex Preparation Signal',desc:'Training should now feel structured, patient, and intentional.'},
+  {level:20,job:'Shadow Monarch',title:'Sovereign of the Apex',unlock:'Monarch Class',desc:'Prestige milestone for strong yearly campaign discipline.'},
+  {level:25,job:'Apex Monarch',title:'The One Who Rules the Protocol',unlock:'Annual Final Trial',desc:'Reserved for exceptional long-term completion.'},
+  {level:30,job:'Year Monarch',title:'The One Who Completed the Year',unlock:'Prestige Track',desc:'Long-term protocol mastery beyond the base campaign.'}
+];
+const TITLES=LEVEL_UNLOCKS.map(x=>({minLevel:x.level,title:x.title}));
+const JOBS=LEVEL_UNLOCKS.map(x=>({minLevel:x.level,job:x.job}));
+
+const ACHIEVEMENTS=[
+  {id:'first_blood',name:'FIRST BLOOD',desc:'Complete your first quest',icon:'fa-droplet'},
+  {id:'iron_will',name:'IRON WILL',desc:'7-day streak',icon:'fa-shield-halved'},
+  {id:'centurion',name:'CENTURION',desc:'Complete 100 sets',icon:'fa-medal'},
+  {id:'forged',name:'FORGED IN FIRE',desc:'Complete Foundation Arc',icon:'fa-fire'},
+  {id:'ascending',name:'ASCENDING',desc:'Complete Growth Arc',icon:'fa-arrow-trend-up'},
+  {id:'apex',name:'APEX PREDATOR',desc:'Complete the 52-week campaign',icon:'fa-crown'},
+  {id:'unbreakable',name:'UNBREAKABLE',desc:'14-day streak',icon:'fa-gem'},
+  {id:'scale_tamer',name:'SCALE TAMER',desc:'Log weight 4 weeks',icon:'fa-scale-balanced'},
+  {id:'core_forged',name:'CORE FORGED',desc:'Complete 20 core quests',icon:'fa-circle-dot'},
+  {id:'target',name:'TARGET ACQUIRED',desc:'Reach target weight',icon:'fa-bullseye'}
+];
+
+
+const DIET_QUESTS=[
+  {id:'protein',name:'Protein Target',desc:'Hit your daily protein goal',icon:'fa-drumstick-bite'},
+  {id:'calories',name:'Calorie Target',desc:'Stay inside lean-bulk calories',icon:'fa-fire-flame-curved'},
+  {id:'water',name:'Water Intake',desc:'Drink your daily water target',icon:'fa-droplet'},
+  {id:'meals',name:'Meal Discipline',desc:'Complete planned meals',icon:'fa-bowl-food'}
+];
+
+const BOSSES=(()=>{
+  const bosses={};
+  for(let m=1;m<=12;m++){
+    const w=m*4;
+    bosses[w]={name:`MONTH ${m} BOSS — ${MONTH_ARCS[m-1]||'CAMPAIGN GATE'}`,desc:'Monthly milestone validation.',req:'Monthly: 70% workout completion + 16 diet days + 10 weight logs',reward:300,icon:'fa-dragon',type:'monthly',month:m};
+  }
+  [13,26,39,52].forEach((w,i)=>{
+    bosses[w]={name:`QUARTER ${i+1} ARC BOSS`,desc:'Major yearly arc checkpoint.',req:'Quarterly: 75% workout completion + 8 strong weeks + 30 diet days',reward:750+i*150,icon:i===3?'fa-crown':'fa-skull',type:'quarterly',quarter:i+1};
+  });
+  bosses[52].name='FINAL BOSS — YEAR MONARCH TRIAL';
+  bosses[52].reward=1500;
+  bosses[52].desc='Final annual campaign trial.';
+  return bosses;
+})();
+
+// ========== STATE ==========
+const DEFAULT_STATE={startDate:null,startWeight:67,currentWeight:67,targetWeight:71.5,weightLog:[],dietLog:{},completedSets:{},xpAwarded:{},totalXP:0,streak:0,lastActiveDate:null,viewWeek:null,setupDone:false};
+let state=loadState();
+function loadState(){try{const s=JSON.parse(localStorage.getItem('sys_hunter'));return s?{...DEFAULT_STATE,...s}:{...DEFAULT_STATE}}catch{return{...DEFAULT_STATE}}}
+function saveState(){localStorage.setItem('sys_hunter',JSON.stringify(state))}
+
+function backupFileName(){
+  const ds=new Date().toISOString().slice(0,10);
+  return `quest-forge-backup-${ds}.json`;
+}
+function exportProgress(){
+  const payload={app:'Quest Forge',version:'year-campaign-foundation',exportedAt:new Date().toISOString(),state};
+  const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;
+  a.download=backupFileName();
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  toast('Backup file created','fa-file-export','var(--cyan)');
+}
+function sanitizeImportedState(raw){
+  const data=raw&&raw.state?raw.state:raw;
+  if(!data||typeof data!=='object')throw new Error('Invalid backup file');
+  const merged={...DEFAULT_STATE,...data};
+  if(!merged.startDate)throw new Error('Backup has no start date');
+  merged.completedSets=merged.completedSets&&typeof merged.completedSets==='object'?merged.completedSets:{};
+  merged.xpAwarded=merged.xpAwarded&&typeof merged.xpAwarded==='object'?merged.xpAwarded:{};
+  merged.dietLog=merged.dietLog&&typeof merged.dietLog==='object'?merged.dietLog:{};
+  merged.weightLog=Array.isArray(merged.weightLog)?merged.weightLog:[];
+  merged.totalXP=Number(merged.totalXP)||0;
+  merged.startWeight=Number(merged.startWeight)||DEFAULT_STATE.startWeight;
+  merged.currentWeight=Number(merged.currentWeight)||merged.startWeight;
+  merged.targetWeight=Number(merged.targetWeight)||DEFAULT_STATE.targetWeight;
+  merged.setupDone=!!merged.setupDone;
+  return merged;
+}
+function importProgress(file){
+  if(!file)return;
+  const reader=new FileReader();
+  reader.onload=()=>{
+    try{
+      const parsed=JSON.parse(reader.result);
+      const imported=sanitizeImportedState(parsed);
+      const o=document.createElement('div');o.className='sys-overlay';
+      o.innerHTML=`<div class="sys-panel p-6 text-center" style="max-width:320px"><div class="corner-tr"></div><div class="corner-bl"></div>
+        <div class="sys-header justify-center"><i class="fas fa-file-import"></i><span>RESTORE BACKUP</span></div>
+        <p class="text-sm mb-4" style="color:var(--text-sec)">[This will replace the progress currently saved in this browser.]</p>
+        <div class="flex gap-3">
+          <button id="cancel-import" class="sys-btn flex-1 text-[9px] py-2">CANCEL</button>
+          <button id="confirm-import" class="sys-btn flex-1 text-[9px] py-2">RESTORE</button>
+        </div></div>`;
+      document.body.appendChild(o);
+      document.getElementById('cancel-import').onclick=()=>o.remove();
+      document.getElementById('confirm-import').onclick=()=>{
+        state=imported;
+        saveState();
+        currentView='today';
+        o.remove();
+        toast('Backup restored','fa-file-import','var(--green)');
+        render();
+      };
+    }catch(err){toast(err.message||'Invalid backup file','fa-triangle-exclamation','var(--red)')}
+  };
+  reader.onerror=()=>toast('Could not read backup file','fa-triangle-exclamation','var(--red)');
+  reader.readAsText(file);
+}
+
+
+// ========== UTILS ==========
+function getWeekDay(){if(!state.startDate)return{week:1,day:0};const start=parseDateOnly(state.startDate)||new Date(state.startDate);start.setHours(0,0,0,0);const now=new Date();now.setHours(0,0,0,0);const diff=Math.floor((now-start)/864e5);return{week:Math.min(Math.max(Math.floor(diff/7)+1,1),CAMPAIGN_WEEKS),day:((diff%7)+7)%7}}
+function getPhase(w){return PHASES.find(p=>p.weeks.includes(w))||PHASES[0]}
+function xpRequiredForLevel(level){return level<=1?0:LEVEL_STEP_BASE*((level-1)*level/2)}
+function getLevel(xp){
+  let l=1;
+  const total=Math.max(0,Number(xp)||0);
+  while(l<LEVEL_CAP&&total>=xpRequiredForLevel(l+1))l++;
+  const start=xpRequiredForLevel(l);
+  const next=xpRequiredForLevel(l+1);
+  return{level:l,currentXP:total-start,nextLevelXP:next-start,totalXP:total,levelStartXP:start,nextLevelTotalXP:next};
+}
+function getLevelUnlock(level){return[...LEVEL_UNLOCKS].reverse().find(x=>level>=x.level)||LEVEL_UNLOCKS[0]}
+function getNextUnlock(level){return LEVEL_UNLOCKS.find(x=>x.level>level)||null}
+function nextUnlockText(level){const n=getNextUnlock(level);return n?`LV ${n.level} — ${n.unlock}`:'All listed unlocks acquired'}
+function levelPaceLabel(level){if(level<5)return'FOUNDATION PACE';if(level<10)return'ASCENSION PACE';if(level<15)return'ELITE PACE';if(level<20)return'APEX PACE';return'MONARCH PACE'}
+function sk(w,d,ei,si){return`W${w}D${d}E${ei}S${si}`}
+function sck(w,d,ei,si){return`W${w}CD${d}E${ei}S${si}`}
+function isDone(k){return!!state.completedSets[k]}
+function isExDone(q,w,d,ei,core){const p=core?`W${w}CD${d}E${ei}`:`W${w}D${d}E${ei}`;for(let s=0;s<q.exercises[ei].sets;s++)if(!state.completedSets[p+`S${s}`])return false;return true}
+function isQDone(q,w,d,core){if(!q.exercises.length)return false;return q.exercises.every((_,i)=>isExDone(q,w,d,i,core))}
+function countSets(w,d){const q=QUESTS[SCHEDULE[d]];let c=0;q.exercises.forEach((ex,ei)=>{for(let s=0;s<ex.sets;s++)if(isDone(sk(w,d,ei,s)))c++});return c}
+function totalSets(q){return q.exercises.reduce((s,ex)=>s+ex.sets,0)}
+function qPct(q,w,d){const t=totalSets(q);return t?Math.round(countSets(w,d)/t*100):0}
+function getDateStr(w,d){if(!state.startDate)return'';const s=new Date(state.startDate);s.setHours(0,0,0,0);return new Date(s.getTime()+((w-1)*7+d)*864e5).toISOString().split('T')[0]}
+function allDone(){return Object.keys(state.completedSets).length}
+function weekPct(w){let t=0,d=0;SCHEDULE.forEach((qid,di)=>{const q=QUESTS[qid];t+=totalSets(q);d+=countSets(w,di)});return t?Math.round(d/t*100):0}
+
+function dietKey(w,d,id){return `W${w}D${d}:${id}`}
+function isDietDone(w,d,id){return !!(state.dietLog&&state.dietLog[dietKey(w,d,id)])}
+function dietDoneCount(w,d){return DIET_QUESTS.filter(x=>isDietDone(w,d,x.id)).length}
+function dietPct(w,d){return Math.round(dietDoneCount(w,d)/DIET_QUESTS.length*100)}
+function weightLogged(w,d){const ds=getDateStr(w,d);return !!state.weightLog.find(l=>l.date===ds)}
+function dailyScore(w,d){const q=QUESTS[SCHEDULE[d]];const workout=q.type==='rest'?100:qPct(q,w,d);const diet=dietPct(w,d);const log=weightLogged(w,d)?100:0;return Math.round(workout*.60+diet*.30+log*.10)}
+function rankFromScore(score){if(score>=95)return{rank:'S',color:'var(--purple)',label:'EXCELLENT'};if(score>=85)return{rank:'A',color:'var(--cyan)',label:'CLEARED'};if(score>=70)return{rank:'B',color:'var(--green)',label:'GOOD'};if(score>=50)return{rank:'C',color:'var(--amber)',label:'PARTIAL'};return{rank:'F',color:'var(--red)',label:'FAILED'}}
+function dietDaysInWeek(w){let c=0;for(let d=0;d<7;d++)if(dietPct(w,d)>=75)c++;return c}
+function weightLogsInWeek(w){let c=0;for(let d=0;d<7;d++)if(weightLogged(w,d))c++;return c}
+function bossForWeek(w){return BOSSES[w]||null}
+function bossClearable(w){
+  const b=bossForWeek(w);if(!b)return false;
+  if(b.type==='monthly')return monthWorkoutPct(b.month)>=70&&monthDietDays(b.month)>=16&&monthWeightLogs(b.month)>=10;
+  if(b.type==='quarterly')return quarterWorkoutPct(b.quarter)>=75&&strongWeeksInQuarter(b.quarter)>=8&&quarterDietDays(b.quarter)>=30;
+  return false;
+}
+function weeklyVerdict(w){const wp=weekPct(w), dd=dietDaysInWeek(w), wl=weightLogsInWeek(w);if(wp>=90&&dd>=5)return 'Excellent protocol discipline. Continue same pace.';if(wp>=70)return 'Good training week. Improve diet consistency next.';return 'Mission unstable. Focus on completing the main quest before chasing bonus work.'}
+function dailyClearKey(w,d){return `DAILY_CLEAR:W${w}D${d}`}
+function dailyCleared(w,d){return !!(state.xpAwarded&&state.xpAwarded[dailyClearKey(w,d)])}
+function dailyClearReward(rank){if(rank.rank==='S')return 80;if(rank.rank==='A')return 50;return 30}
+function canClearDaily(w,d){return dailyScore(w,d)>=85}
+function missionVerdictText(w,d){const q=QUESTS[SCHEDULE[d]];const workout=q.type==='rest'?100:qPct(q,w,d);const diet=dietPct(w,d);const log=weightLogged(w,d);if(workout===100&&diet===100&&log)return 'Perfect execution. Workout, diet, and system log are complete.';if(workout===100&&diet>=75)return 'Workout cleared. Diet discipline is strong. Finish the system log for a cleaner rank.';if(workout>=75&&diet<75)return 'Training is moving. Diet support is weak; complete nutrition quests to protect lean-bulk progress.';if(workout<75&&q.type!=='rest')return 'Main quest incomplete. Prioritize training completion before bonus rewards.';return 'Recovery day active. Complete diet basics and logging to close the week cleanly.'}
+function weeklyScore(w){return Math.round(weekPct(w)*.50+(dietDaysInWeek(w)/7*100)*.30+(weightLogsInWeek(w)/7*100)*.20)}
+function weeklyRank(w){return rankFromScore(weeklyScore(w))}
+function weeklyReviewTitle(w){return 'FRIDAY REVIEW PROTOCOL'}
+function monthOfWeek(w){return Math.min(12,Math.max(1,Math.ceil(w/4)))}
+function weeksInMonth(m){const start=(m-1)*4+1;return Array.from({length:4},(_,i)=>start+i).filter(w=>w<=CAMPAIGN_WEEKS)}
+function monthWorkoutPct(m){const weeks=weeksInMonth(m);return weeks.length?Math.round(weeks.reduce((a,w)=>a+weekPct(w),0)/weeks.length):0}
+function monthDietDays(m){return weeksInMonth(m).reduce((a,w)=>a+dietDaysInWeek(w),0)}
+function monthWeightLogs(m){return weeksInMonth(m).reduce((a,w)=>a+weightLogsInWeek(w),0)}
+function strongWeeksInQuarter(q){const start=(q-1)*13+1,end=Math.min(q*13,CAMPAIGN_WEEKS);let c=0;for(let w=start;w<=end;w++)if(weeklyScore(w)>=75)c++;return c}
+function quarterWorkoutPct(q){const start=(q-1)*13+1,end=Math.min(q*13,CAMPAIGN_WEEKS);let n=0,sum=0;for(let w=start;w<=end;w++){sum+=weekPct(w);n++}return n?Math.round(sum/n):0}
+function quarterDietDays(q){const start=(q-1)*13+1,end=Math.min(q*13,CAMPAIGN_WEEKS);let c=0;for(let w=start;w<=end;w++)c+=dietDaysInWeek(w);return c}
+function isDeloadWeek(w){return w%4===0&&w!==52}
+function campaignProgressPct(){const cur=getWeekDay().week;return Math.round(Math.min(cur,CAMPAIGN_WEEKS)/CAMPAIGN_WEEKS*100)}
+
+function parseDateOnly(ds){
+  if(!ds)return null;
+  const parts=ds.split('-').map(Number);
+  if(parts.length!==3||parts.some(isNaN))return null;
+  const dt=new Date(parts[0],parts[1]-1,parts[2]);
+  dt.setHours(0,0,0,0);
+  return dt;
+}
+function todayDateStr(){
+  const d=new Date();
+  d.setHours(0,0,0,0);
+  const y=d.getFullYear();
+  const m=String(d.getMonth()+1).padStart(2,'0');
+  const day=String(d.getDate()).padStart(2,'0');
+  return `${y}-${m}-${day}`;
+}
+function programFromDate(dateStr){
+  if(!state.startDate)return{status:'no_setup'};
+  const start=parseDateOnly(state.startDate);
+  const selected=parseDateOnly(dateStr);
+  if(!start||!selected)return{status:'invalid'};
+  const diff=Math.floor((selected-start)/864e5);
+  if(diff<0)return{status:'before',diff};
+  if(diff>(CAMPAIGN_WEEKS*7-1))return{status:'after',diff};
+  return{status:'inside',week:Math.floor(diff/7)+1,day:diff%7,diff};
+}
+function coreSetCount(w,d){
+  const q=QUESTS.core;
+  let c=0;
+  q.exercises.forEach((ex,ei)=>{for(let s=0;s<ex.sets;s++)if(isDone(sck(w,d,ei,s)))c++});
+  return c;
+}
+function corePct(w,d){
+  const total=totalSets(QUESTS.core);
+  return total?Math.round(coreSetCount(w,d)/total*100):0;
+}
+function renderDateProgressResult(dateStr){
+  const p=programFromDate(dateStr);
+  if(p.status==='no_setup')return `<p class="text-xs py-3 text-center" style="color:var(--text-dim)">[System not initialized yet.]</p>`;
+  if(p.status==='invalid')return `<p class="text-xs py-3 text-center" style="color:var(--red)">[Invalid date selected.]</p>`;
+  if(p.status==='before')return `<p class="text-xs py-3 text-center" style="color:var(--amber)">[This date is before your protocol start date: ${state.startDate}.]</p>`;
+  if(p.status==='after')return `<p class="text-xs py-3 text-center" style="color:var(--amber)">[This date is outside the 52-week yearly campaign.]</p>`;
+  const w=p.week,d=p.day;
+  const qid=SCHEDULE[d];
+  const q=QUESTS[qid];
+  const workout=q.type==='rest'?100:qPct(q,w,d);
+  const diet=dietPct(w,d);
+  const logEntry=state.weightLog.find(l=>l.date===getDateStr(w,d));
+  const score=dailyScore(w,d);
+  const rank=rankFromScore(score);
+  const clear=dailyCleared(w,d);
+  const core=q.type==='rest'?null:corePct(w,d);
+  const dietText=`${dietDoneCount(w,d)}/${DIET_QUESTS.length}`;
+  return `<div class="mt-3 space-y-3">
+    <div class="flex items-start justify-between gap-3">
+      <div>
+        <div class="font-sys text-[10px] tracking-widest" style="color:var(--text-dim)">SCAN RESULT</div>
+        <div class="font-sys text-sm font-bold" style="color:var(--cyan)">WEEK ${w} / ${DAY_NAMES[d]}</div>
+        <div class="text-sm font-semibold">${q.name}</div>
+        <div class="text-xs" style="color:var(--text-sec)">${q.subtitle}</div>
+      </div>
+      <div class="text-center min-w-[58px]">
+        <div class="font-sys text-4xl font-black" style="color:${rank.color};text-shadow:0 0 18px ${rank.color}">${rank.rank}</div>
+        <div class="font-sys text-[9px]" style="color:var(--text-dim)">${score}/100</div>
+      </div>
+    </div>
+    <div class="grid grid-cols-3 gap-2 text-center">
+      <div class="p-2" style="background:rgba(0,212,255,.04);border:1px solid rgba(0,212,255,.15)"><div class="font-sys text-sm" style="color:var(--cyan)">${workout}%</div><div class="font-sys text-[8px]" style="color:var(--text-dim)">WORKOUT</div></div>
+      <div class="p-2" style="background:rgba(34,197,94,.04);border:1px solid rgba(34,197,94,.15)"><div class="font-sys text-sm" style="color:var(--green)">${dietText}</div><div class="font-sys text-[8px]" style="color:var(--text-dim)">DIET</div></div>
+      <div class="p-2" style="background:rgba(245,158,11,.04);border:1px solid rgba(245,158,11,.15)"><div class="font-sys text-sm" style="color:${logEntry?'var(--green)':'var(--amber)'}">${logEntry?logEntry.weight+' KG':'NO'}</div><div class="font-sys text-[8px]" style="color:var(--text-dim)">LOG</div></div>
+    </div>
+    ${core!==null?`<div class="flex items-center justify-between text-xs px-2 py-2" style="background:rgba(139,92,246,.05);border:1px solid rgba(139,92,246,.18)"><span style="color:var(--text-sec)">Core Sub Quest</span><span class="font-sys" style="color:var(--purple)">${core}%</span></div>`:''}
+    <div class="flex items-center justify-between text-xs px-2 py-2" style="background:rgba(0,212,255,.035);border:1px solid var(--border)"><span style="color:var(--text-sec)">Mission Status</span><span class="font-sys" style="color:${clear?'var(--green)':'var(--text-dim)'}">${clear?'CLEARED':'NOT CLEARED'}</span></div>
+    <p class="text-xs leading-snug" style="color:var(--text-sec)">${missionVerdictText(w,d)}</p>
+  </div>`;
+}
+
+// Meaningful RPG status system
+const STAT_DEFS=[
+  {id:'STR',name:'Strength',desc:'Slow-growth strength earned from strong weekly training performance and bosses.'},
+  {id:'AGI',name:'Agility',desc:'Slow-growth control earned from high-quality weeks, core consistency, and bosses.'},
+  {id:'VIT',name:'Vitality',desc:'Slow-growth health earned from diet consistency, training completion, and recovery.'},
+  {id:'END',name:'Endurance',desc:'Slow-growth stamina earned from consistent weekly workload and campaign milestones.'},
+  {id:'INT',name:'Discipline',desc:'Slow-growth discipline earned from diet days, logs, weekly reviews, and milestones.'},
+  {id:'CON',name:'Constitution',desc:'Slow-growth resilience earned from recovery weeks, consistency, and boss clears.'}
+];
+function emptyStats(){return{STR:10,AGI:10,VIT:10,END:10,INT:10,CON:10}}
+function addStatGain(stats,gain){Object.keys(gain).forEach(k=>{stats[k]=(stats[k]||10)+gain[k]})}
+function exerciseGain(q,ex){
+  const n=(ex.name||'').toLowerCase();
+  const g={};
+  if(q.type==='push')Object.assign(g,{STR:2,END:1});
+  else if(q.type==='pull')Object.assign(g,{STR:1,AGI:1,END:1});
+  else if(q.type==='legs')Object.assign(g,{STR:2,VIT:2,END:1});
+  else if(q.type==='core')Object.assign(g,{AGI:2,CON:1,END:1});
+  if(/lunge|step|single|bulgarian|renegade|dead bug/.test(n))g.AGI=(g.AGI||0)+1;
+  if(/calf|bridge|plank/.test(n))g.CON=(g.CON||0)+1;
+  return g;
+}
+function questGain(qid){
+  const q=QUESTS[qid];
+  if(!q)return{};
+  if(q.type==='push')return{STR:5,END:2,VIT:1};
+  if(q.type==='pull')return{STR:3,AGI:3,END:2};
+  if(q.type==='legs')return{STR:5,VIT:5,END:4,AGI:2};
+  if(q.type==='core')return{AGI:4,CON:2,END:2};
+  if(q.type==='rest')return{CON:4,INT:2};
+  return{};
+}
+function dietItemGain(id){
+  if(id==='protein')return{INT:1,VIT:1};
+  if(id==='calories')return{INT:1,VIT:1};
+  if(id==='water')return{INT:1,CON:1};
+  if(id==='meals')return{INT:1};
+  return{INT:1};
+}
+function weeklyStatGain(w){
+  const score=weeklyScore(w);
+  if(score<70)return{};
+  const gain={};
+  const push=(k,v)=>gain[k]=(gain[k]||0)+v;
+  const workout=weekPct(w), diet=dietDaysInWeek(w), logs=weightLogsInWeek(w);
+  if(workout>=70){push('STR',1);push('END',1)}
+  if(workout>=85){push('VIT',1)}
+  if(diet>=5){push('INT',1);push('VIT',1)}
+  if(logs>=3){push('INT',1)}
+  if(score>=85){push('CON',1)}
+  if(score>=95){push('AGI',1);push('END',1)}
+  if(isDeloadWeek(w)&&score>=70){push('CON',1)}
+  return gain;
+}
+function bossStatGain(w){
+  const b=bossForWeek(w);
+  if(!b)return{};
+  if(b.type==='monthly')return{STR:1,AGI:1,VIT:1,END:1,INT:1,CON:1};
+  if(b.type==='quarterly')return{STR:3,AGI:2,VIT:3,END:3,INT:3,CON:3};
+  return{};
+}
+function getStats(){
+  const stats=emptyStats();
+  for(let w=1;w<=CAMPAIGN_WEEKS;w++){
+    addStatGain(stats,weeklyStatGain(w));
+    if(state.xpAwarded&&state.xpAwarded[`BOSS:${w}`])addStatGain(stats,bossStatGain(w));
+  }
+  const out={};
+  STAT_DEFS.forEach(s=>{out[s.id]=stats[s.id];out[s.id+'_B']=stats[s.id]-10});
+  return out;
+}
+function renderStatsGrid(stats,showDescriptions=false){
+  return `<div class="grid grid-cols-2 gap-x-6 gap-y-1">${STAT_DEFS.map(s=>`<div class="stat-block" title="${s.name}: ${s.desc}"><span class="stat-label">${s.id}</span><span class="stat-value">${stats[s.id]}</span><span class="stat-bonus">(+${stats[s.id+'_B']})</span></div>${showDescriptions?`<div class="col-span-2 -mt-1 mb-1 text-[10px]" style="color:var(--text-dim)"><span style="color:var(--cyan)">${s.id}</span> — ${s.desc}</div>`:''}`).join('')}</div>`;
+}
+
+function getTitle(lv){return getLevelUnlock(lv).title}
+function getJob(lv){return getLevelUnlock(lv).job}
+function renderLevelPath(currentLevel){
+  const rows=LEVEL_UNLOCKS.filter(x=>x.level<=currentLevel+5).slice(-6);
+  const next=getNextUnlock(currentLevel);
+  return `<div class="sys-panel sys-panel-purple p-4">
+    <div class="corner-tr"></div><div class="corner-bl"></div>
+    <div class="sys-header sys-header-purple"><i class="fas fa-arrow-up-right-dots"></i><span>LEVEL PATH</span></div>
+    <div class="mb-3 p-3" style="background:rgba(139,92,246,.06);border:1px solid rgba(139,92,246,.18)">
+      <div class="font-sys text-[10px] tracking-widest" style="color:var(--text-dim)">NEXT UNLOCK</div>
+      <div class="font-sys text-sm font-bold" style="color:var(--purple)">${next?`LV ${next.level} — ${next.unlock}`:'ALL LISTED UNLOCKS ACQUIRED'}</div>
+      <p class="text-xs mt-1" style="color:var(--text-sec)">${next?next.desc:'Continue building XP for prestige progression.'}</p>
+    </div>
+    <div class="space-y-2">${rows.map(x=>{
+      const reached=currentLevel>=x.level;
+      return `<div class="ach-card ${reached?'unlocked':'locked'}">
+        <div class="w-8 h-8 flex items-center justify-center" style="background:${reached?'rgba(0,212,255,.1)':'var(--border)'};color:${reached?'var(--cyan)':'var(--text-dim)'}"><span class="font-sys text-[10px]">${x.level}</span></div>
+        <div class="flex-1"><p class="font-sys text-[10px] font-bold tracking-wider">${x.job}</p><p class="text-xs" style="color:var(--text-dim)">${x.unlock}</p></div>
+        ${reached?'<i class="fas fa-check" style="color:var(--green)"></i>':'<i class="fas fa-lock" style="color:var(--text-dim)"></i>'}
+      </div>`
+    }).join('')}</div>
+  </div>`;
+}
+
+function calcStreak(){if(!state.startDate)return 0;let streak=0;const{week:cw,day:cd}=getWeekDay();let w=cw,d=cd;while(w>=1){const qid=SCHEDULE[d];const q=QUESTS[qid];if(qid==='rest'){const ds=getDateStr(w,d);if(state.weightLog.find(l=>l.date===ds)||w<cw||d<cd)streak++;else break}else if(isQDone(q,w,d,false)){streak++}else break;d--;if(d<0){d=6;w--}}return streak}
+
+function checkAch(){const u=[];const sets=allDone();const{week}=getWeekDay();const st=calcStreak();if(sets>0)u.push('first_blood');if(st>=7)u.push('iron_will');if(st>=14)u.push('unbreakable');if(sets>=100)u.push('centurion');if(week>=14&&quarterWorkoutPct(1)>=70)u.push('forged');if(week>=27&&quarterWorkoutPct(2)>=70)u.push('ascending');if(week>=52&&quarterWorkoutPct(4)>=70)u.push('apex');let cc=0;for(let w=1;w<=CAMPAIGN_WEEKS;w++)for(let d=0;d<7;d++)if(isQDone(QUESTS.core,w,d,true))cc++;if(cc>=20)u.push('core_forged');const lw=new Set(state.weightLog.map(l=>{const dd=new Date(l.date);const ss=new Date(state.startDate);ss.setHours(0,0,0,0);return Math.floor((dd-ss)/(7*864e5))+1}));if(lw.size>=4)u.push('scale_tamer');if(state.currentWeight>=state.targetWeight)u.push('target');return u}
+
+// ========== FEEDBACK ==========
+function toast(msg,icon='fa-bolt',color='var(--cyan)'){const t=document.createElement('div');t.className='sys-toast';t.innerHTML=`<div class="flex items-center gap-3"><i class="fas ${icon}" style="color:${color}"></i><span class="text-sm font-semibold">${msg}</span></div>`;document.getElementById('toast-box').appendChild(t);setTimeout(()=>t.remove(),3000)}
+function xpPop(el,xp){const r=el.getBoundingClientRect();const p=document.createElement('div');p.className='xp-float';p.textContent=`+${xp} XP`;p.style.left=r.left+r.width/2-20+'px';p.style.top=r.top-5+'px';document.body.appendChild(p);setTimeout(()=>p.remove(),1000)}
+function burst(x,y,color='#00d4ff',n=10){for(let i=0;i<n;i++){const p=document.createElement('div');p.className='sys-particle';p.style.left=x+'px';p.style.top=y+'px';const a=Math.PI*2*i/n;const dist=50+Math.random()*60;p.style.setProperty('--px',Math.cos(a)*dist+'px');p.style.setProperty('--py',Math.sin(a)*dist+'px');p.style.animation=`particleBurst ${.5+Math.random()*.3}s ease forwards`;document.body.appendChild(p);setTimeout(()=>p.remove(),1000)}}
+function celebrate(title,sub){const o=document.createElement('div');o.className='sys-overlay';o.innerHTML=`<div class="text-center"><div class="sys-overlay-title">${title}</div><div class="mt-4 font-sys text-sm tracking-widest" style="color:var(--cyan)">${sub}</div></div>`;document.body.appendChild(o);burst(window.innerWidth/2,window.innerHeight/2,'#00d4ff',16);burst(window.innerWidth/2,window.innerHeight/2,'#8b5cf6',10);setTimeout(()=>{o.style.opacity='0';o.style.transition='opacity .5s'},2800);setTimeout(()=>o.remove(),3400)}
+function showLevelUp(oldLevel,newLevel){
+  const info=getLevelUnlock(newLevel);
+  const next=getNextUnlock(newLevel);
+  const oldInfo=getLevelUnlock(oldLevel);
+  const promoted=info.job!==oldInfo.job||info.title!==oldInfo.title;
+  const o=document.createElement('div');
+  o.className='sys-overlay';
+  o.innerHTML=`<div class="sys-panel p-6 text-center" style="max-width:360px;width:90%"><div class="corner-tr"></div><div class="corner-bl"></div>
+    <div class="sys-overlay-title" style="font-size:32px">LEVEL UP</div>
+    <div class="font-sys text-4xl font-black mt-2" style="color:var(--cyan);text-shadow:0 0 25px rgba(0,212,255,.5)">LV ${newLevel}</div>
+    <div class="font-sys text-[10px] tracking-widest mt-1" style="color:var(--text-dim)">${levelPaceLabel(newLevel)}</div>
+    <div class="mt-4 p-3" style="background:rgba(0,212,255,.05);border:1px solid rgba(0,212,255,.18)">
+      <div class="font-sys text-xs font-bold" style="color:var(--purple)">JOB: ${info.job}</div>
+      <div class="text-xs mt-1" style="color:var(--text-sec)">TITLE: ${info.title}</div>
+      <div class="font-sys text-[10px] mt-2" style="color:${promoted?'var(--green)':'var(--text-dim)'}">${promoted?'PROMOTION UNLOCKED':'PROTOCOL LEVEL ADVANCED'}</div>
+    </div>
+    <div class="mt-3 text-left text-xs leading-snug" style="color:var(--text-sec)">
+      <div><span style="color:var(--cyan)">Unlocked:</span> ${info.unlock}</div>
+      <div class="mt-1"><span style="color:var(--cyan)">Next:</span> ${next?`LV ${next.level} — ${next.unlock}`:'Prestige progression'}</div>
+    </div>
+  </div>`;
+  document.body.appendChild(o);
+  burst(window.innerWidth/2,window.innerHeight/2,'#00d4ff',18);
+  burst(window.innerWidth/2,window.innerHeight/2,'#8b5cf6',12);
+  setTimeout(()=>{o.style.opacity='0';o.style.transition='opacity .5s'},3600);
+  setTimeout(()=>o.remove(),4200);
+}
+
+function addXP(amount){const old=getLevel(state.totalXP);state.totalXP=Math.max(0,(Number(state.totalXP)||0)+amount);const nw=getLevel(state.totalXP);saveState();if(nw.level>old.level)setTimeout(()=>showLevelUp(old.level,nw.level),500)}
+function awardXPOnce(id,amount,el){
+  state.xpAwarded=state.xpAwarded||{};
+  if(!amount||amount<=0)return false;
+  if(state.xpAwarded[id])return false;
+  state.xpAwarded[id]=true;
+  addXP(amount);
+  if(el)xpPop(el,amount);
+  return true;
+}
+
+// ========== AMBIENT PARTICLES ==========
+function initAmbient(){const c=document.getElementById('ambient');c.innerHTML='';for(let i=0;i<12;i++){const p=document.createElement('div');p.className='ambient-particle';p.style.left=Math.random()*100+'%';p.style.setProperty('--dur',(8+Math.random()*12)+'s');p.style.setProperty('--delay',(-Math.random()*15)+'s');p.style.setProperty('--drift',(Math.random()*60-30)+'px');c.appendChild(p)}}
+
+// ========== RENDER ==========
+let currentView='today';
+
+function render(){
+  const app=document.getElementById('app');
+  const nav=document.getElementById('bottom-nav');
+  if(!state.setupDone){nav.style.display='none';renderSetup(app);return}
+  nav.style.display='block';
+  const{week,day}=getWeekDay();
+  if(!state.viewWeek)state.viewWeek=week;
+  const lv=getLevel(state.totalXP);
+  const xpPct=lv.nextLevelXP>0?(lv.currentXP/lv.nextLevelXP)*100:0;
+  const st=calcStreak();
+  const nextUnlock=getNextUnlock(lv.level);
+
+  let h='';
+
+  // Top bar — minimal system bar
+  h+=`<header class="sticky top-0 z-40 border-b px-4 py-3" style="background:rgba(4,6,14,.92);backdrop-filter:blur(12px);border-color:var(--border)">
+    <div class="flex items-center justify-between mb-2">
+      <div class="flex items-center gap-2">
+        <i class="fas fa-bolt text-xs" style="color:var(--cyan);filter:drop-shadow(0 0 6px var(--cyan))"></i>
+        <span class="font-sys text-xs font-bold tracking-[4px]" style="color:var(--cyan);text-shadow:0 0 10px rgba(0,212,255,.4)">THE SYSTEM</span>
+      </div>
+      <div class="flex items-center gap-3">
+        ${st>0?`<div class="flex items-center gap-1 font-sys text-xs font-bold" style="color:var(--amber);text-shadow:0 0 8px rgba(245,158,11,.4)"><i class="fas fa-fire"></i>${st}</div>`:''}
+        <span class="font-sys text-xs font-bold px-2 py-0.5" style="background:rgba(0,212,255,.1);color:var(--cyan);border:1px solid rgba(0,212,255,.2)">LV ${lv.level} · ${getJob(lv.level)}</span>
+      </div>
+    </div>
+    <div class="sys-bar"><div class="sys-bar-fill" style="width:${xpPct}%"></div></div>
+    <div class="flex justify-between mt-1"><span class="font-sys text-[9px]" style="color:var(--text-dim)">${lv.currentXP} / ${lv.nextLevelXP} XP</span><span class="font-sys text-[9px]" style="color:var(--text-dim)">${nextUnlock?`NEXT: LV ${nextUnlock.level}`:'PRESTIGE'}</span></div>
+  </header>`;
+
+  h+=`<main class="flex-1 px-3 py-4 space-y-4">`;
+  if(currentView==='today')h+=renderToday(week,day);
+  else if(currentView==='week')h+=renderWeek();
+  else if(currentView==='campaign')h+=renderCampaign();
+  else if(currentView==='profile')h+=renderProfile();
+  h+=`</main>`;
+  app.innerHTML=h;
+  bindEvents();
+}
+
+function renderSetup(app){
+  app.innerHTML=`<div class="min-h-screen flex items-center justify-center px-6">
+    <div class="text-center max-w-sm w-full">
+      <div class="sys-panel p-8" style="box-shadow:0 0 60px rgba(0,212,255,.08)">
+        <div class="corner-tr"></div><div class="corner-bl"></div>
+        <div class="sys-header justify-center mb-6"><i class="fas fa-bolt"></i><span>SYSTEM INITIALIZATION</span></div>
+        <div class="mb-8">
+          <div class="text-5xl mb-4" style="color:var(--cyan);filter:drop-shadow(0 0 20px rgba(0,212,255,.5))"><i class="fas fa-dumbbell"></i></div>
+          <p class="text-sm" style="color:var(--text-sec)">[You've been chosen as a Player.]</p>
+        </div>
+        <div class="space-y-4 text-left">
+          <div>
+            <label class="block font-sys text-[10px] font-bold tracking-widest mb-1.5" style="color:var(--cyan)">START DATE</label>
+            <input type="date" id="setup-date" value="${new Date().toISOString().split('T')[0]}" class="sys-input w-full">
+          </div>
+          <div>
+            <label class="block font-sys text-[10px] font-bold tracking-widest mb-1.5" style="color:var(--cyan)">STARTING WEIGHT (KG)</label>
+            <input type="number" id="setup-weight" value="67" step="0.1" class="sys-input w-full">
+          </div>
+          <div>
+            <label class="block font-sys text-[10px] font-bold tracking-widest mb-1.5" style="color:var(--cyan)">TARGET WEIGHT (KG)</label>
+            <input type="number" id="setup-target" value="71.5" step="0.1" class="sys-input w-full">
+          </div>
+          <button id="setup-btn" class="sys-btn w-full mt-4 py-3 text-sm">AWAKEN</button>
+        </div>
+      </div>
+    </div>
+  </div>`;
+  document.getElementById('setup-btn').addEventListener('click',()=>{
+    state.startDate=document.getElementById('setup-date').value;
+    state.startWeight=parseFloat(document.getElementById('setup-weight').value)||67;
+    state.currentWeight=state.startWeight;
+    state.targetWeight=parseFloat(document.getElementById('setup-target').value)||71.5;
+    state.setupDone=true;
+    saveState();
+    celebrate('SYSTEM ACTIVATED','Your 52-week yearly campaign begins now');
+    setTimeout(()=>render(),3400);
+  });
+}
+
+function renderToday(week,day){
+  const qid=SCHEDULE[day];
+  const q=QUESTS[qid];
+  const phase=getPhase(week);
+  const pct=qPct(q,week,day);
+  const complete=pct===100&&q.exercises.length>0;
+  const stats=getStats();
+  const lv=getLevel(state.totalXP);
+  let h='';
+  const score=dailyScore(week,day);
+  const rank=rankFromScore(score);
+  const dietProgress=dietPct(week,day);
+  const logDone=weightLogged(week,day);
+
+  // DAILY REPORT CARD
+  const clearReady=canClearDaily(week,day);
+  const clearDone=dailyCleared(week,day);
+  const clearReward=dailyClearReward(rank);
+  h+=`<div class="sys-panel p-4" style="border-color:${rank.color}">
+    <div class="corner-tr"></div><div class="corner-bl"></div>
+    <div class="sys-header"><i class="fas fa-clipboard-check"></i><span>DAILY MISSION SCORE</span></div>
+    <div class="flex items-center justify-between">
+      <div>
+        <div class="font-sys text-[10px] tracking-widest" style="color:var(--text-dim)">MISSION VERDICT</div>
+        <div class="font-sys text-lg font-bold" style="color:${rank.color};text-shadow:0 0 12px ${rank.color}">${rank.label}</div>
+        <p class="text-xs mt-1 max-w-[220px]" style="color:var(--text-sec)">${missionVerdictText(week,day)}</p>
+      </div>
+      <div class="text-center">
+        <div class="font-sys text-5xl font-black" style="color:${rank.color};text-shadow:0 0 25px ${rank.color}">${rank.rank}</div>
+        <div class="font-sys text-[9px]" style="color:var(--text-dim)">${score}/100</div>
+      </div>
+    </div>
+    <div class="grid grid-cols-3 gap-2 mt-3 text-center">
+      <div class="p-2" style="background:rgba(0,212,255,.04);border:1px solid var(--border)"><div class="font-sys text-sm" style="color:var(--cyan)">${pct}%</div><div class="font-sys text-[8px]" style="color:var(--text-dim)">WORKOUT</div></div>
+      <div class="p-2" style="background:rgba(34,197,94,.04);border:1px solid rgba(34,197,94,.15)"><div class="font-sys text-sm" style="color:var(--green)">${dietProgress}%</div><div class="font-sys text-[8px]" style="color:var(--text-dim)">DIET</div></div>
+      <div class="p-2" style="background:rgba(245,158,11,.04);border:1px solid rgba(245,158,11,.15)"><div class="font-sys text-sm" style="color:${logDone?'var(--green)':'var(--amber)'}">${logDone?'DONE':'PENDING'}</div><div class="font-sys text-[8px]" style="color:var(--text-dim)">LOG</div></div>
+    </div>
+    <button class="daily-clear sys-btn w-full mt-3 py-2 text-[9px]" data-week="${week}" data-day="${day}" ${(!clearReady||clearDone)?'disabled style="pointer-events:none;opacity:.45"':''}>${clearDone?'MISSION ALREADY CLEARED':clearReady?`MISSION CLEAR +${clearReward} XP`:'REACH A RANK TO CLEAR'}</button>
+  </div>`;
+
+  if(qid==='rest'){
+    const wr=weeklyRank(week);
+    h+=`<div class="sys-panel sys-panel-purple p-4">
+      <div class="corner-tr"></div><div class="corner-bl"></div>
+      <div class="sys-header sys-header-purple"><i class="fas fa-chart-line"></i><span>${weeklyReviewTitle(week)}</span></div>
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="font-sys text-[10px] tracking-widest" style="color:var(--text-dim)">REST DAY REVIEW</p>
+          <p class="text-sm" style="color:var(--text-sec)">${weeklyVerdict(week)}</p>
+        </div>
+        <div class="text-center">
+          <div class="font-sys text-4xl font-black" style="color:${wr.color};text-shadow:0 0 18px ${wr.color}">${wr.rank}</div>
+          <div class="font-sys text-[9px]" style="color:var(--text-dim)">${weeklyScore(week)}/100</div>
+        </div>
+      </div>
+      <div class="grid grid-cols-3 gap-2 mt-3 text-center">
+        <div class="p-2" style="border:1px solid var(--border);background:rgba(0,212,255,.04)"><div class="font-sys text-sm" style="color:var(--cyan)">${weekPct(week)}%</div><div class="font-sys text-[8px]" style="color:var(--text-dim)">WORKOUT</div></div>
+        <div class="p-2" style="border:1px solid rgba(34,197,94,.15);background:rgba(34,197,94,.04)"><div class="font-sys text-sm" style="color:var(--green)">${dietDaysInWeek(week)}/7</div><div class="font-sys text-[8px]" style="color:var(--text-dim)">DIET DAYS</div></div>
+        <div class="p-2" style="border:1px solid rgba(245,158,11,.15);background:rgba(245,158,11,.04)"><div class="font-sys text-sm" style="color:var(--amber)">${weightLogsInWeek(week)}/7</div><div class="font-sys text-[8px]" style="color:var(--text-dim)">LOGS</div></div>
+      </div>
+    </div>`;
+  }
+
+  // STATUS WINDOW
+  h+=`<div class="sys-panel p-4">
+    <div class="corner-tr"></div><div class="corner-bl"></div>
+    <div class="sys-header"><i class="fas fa-bolt"></i><span>STATUS</span></div>
+    <div class="flex items-start justify-between mb-3">
+      <div>
+        <div class="font-sys text-3xl font-black" style="color:var(--cyan);text-shadow:0 0 20px rgba(0,212,255,.4)">${lv.level}</div>
+        <div class="font-sys text-[9px] tracking-widest" style="color:var(--text-dim)">LEVEL</div>
+      </div>
+      <div class="text-right">
+        <div class="font-sys text-xs font-bold tracking-wider" style="color:var(--purple);text-shadow:0 0 8px rgba(139,92,246,.4)">JOB: ${getJob(lv.level)}</div>
+        <div class="text-xs mt-1" style="color:var(--text-sec)">TITLE: ${getTitle(lv.level)}</div>
+        <div class="mt-1"><span class="font-sys text-[9px] px-2 py-0.5" style="background:${phase.color}20;color:${phase.color};border:1px solid ${phase.color}40">${phase.name} — WK ${week}</span></div>
+      </div>
+    </div>
+    <div class="border-t pt-3" style="border-color:var(--border)">
+      ${renderStatsGrid(stats,false)}
+    </div>
+  </div>`;
+
+  // DAILY QUEST NOTIFICATION
+  h+=`<div class="sys-panel p-4">
+    <div class="corner-tr"></div><div class="corner-bl"></div>
+    <div class="sys-header"><i class="fas fa-scroll"></i><span>DAILY QUEST</span></div>
+    <p class="text-sm mb-2" style="color:var(--text-sec)">[Daily Quest: <span style="color:${q.color}">${q.name}</span> has arrived.]</p>
+    <p class="font-sys text-[9px] tracking-wider mb-3" style="color:var(--text-soft)">EXERCISE CHECKS ARE AUTO-LOCKED — COMPLETE EACH SET TO CLEAR THE EXERCISE.</p>`;
+
+  if(q.exercises.length>0){
+    h+=`<div class="space-y-0">`;
+    q.exercises.forEach((ex,ei)=>{
+      const exD=isExDone(q,week,day,ei,false);
+      h+=`<div class="quest-item">
+        <div class="quest-checkbox readonly ${exD?'checked':''}" data-ex="${ei}" data-core="0" title="Auto-completes after all sets are checked" aria-readonly="true"><i class="fas fa-check" style="display:${exD?'block':'none'};font-size:10px"></i></div>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center justify-between">
+            <span class="text-sm font-semibold ${exD?'line-through opacity-40':''}">${ex.name}</span>
+            <span class="font-sys text-[10px] ml-2" style="color:var(--text-dim)">${ex.sets}×${ex.reps}</span>
+          </div>
+          <div class="flex items-center gap-1.5 mt-1.5">
+            <span class="font-sys text-[9px] px-1.5 py-0.5" style="background:rgba(0,212,255,.06);color:var(--text-sec)">${ex.muscle}</span>
+            <div class="flex gap-1 ml-auto">`;
+      for(let si=0;si<ex.sets;si++){
+        const k=sk(week,day,ei,si);
+        const d=isDone(k);
+        h+=`<button class="set-btn ${d?'done':''}" data-key="${k}" data-xp="0" aria-label="Set ${si+1}">${d?'<i class="fas fa-check" style="font-size:9px"></i>':si+1}</button>`;
+      }
+      h+=`</div></div></div></div>`;
+    });
+    h+=`</div>`;
+
+    // Penalty warning
+    if(!complete){
+      h+=`<div class="mt-3 pt-3 border-t flex items-center gap-2" style="border-color:var(--border)">
+        <i class="fas fa-triangle-exclamation text-xs" style="color:var(--red)"></i>
+        <span class="penalty-text font-sys text-[10px] tracking-wider">PENALTY FOR FAILURE: LOSS OF STREAK</span>
+      </div>`;
+    }
+
+    // Quest progress
+    h+=`<div class="mt-3"><div class="flex justify-between mb-1"><span class="font-sys text-[9px] tracking-wider" style="color:var(--text-dim)">QUEST PROGRESS</span><span class="font-sys text-[10px] font-bold" style="color:${pct===100?'var(--green)':'var(--cyan)'}">${pct}%</span></div>
+    <div class="sys-bar" style="height:3px"><div class="sys-bar-fill" style="width:${pct}%;${pct===100?'background:linear-gradient(90deg,var(--green),rgba(34,197,94,.7));box-shadow:0 0 8px rgba(34,197,94,.5)':''}"></div></div></div>`;
+
+    if(complete){
+      h+=`<div class="mt-3 text-center"><span class="font-sys text-xs font-bold tracking-widest" style="color:var(--green);text-shadow:0 0 10px rgba(34,197,94,.4)">[QUEST COMPLETE]</span></div>`;
+    }
+  } else {
+    h+=`<div class="text-center py-6"><i class="fas fa-moon text-3xl mb-2" style="color:var(--text-dim)"></i><p class="text-sm" style="color:var(--text-sec)">[Rest and recover. The next battle awaits.]</p></div>`;
+  }
+  h+=`</div>`;
+
+  // CORE QUEST
+  if(qid!=='rest'){
+    const cq=QUESTS.core;
+    const cComplete=isQDone(cq,week,day,true);
+    h+=`<div class="sys-panel sys-panel-purple p-4">
+      <div class="corner-tr"></div><div class="corner-bl"></div>
+      <div class="sys-header sys-header-purple"><i class="fas fa-fire"></i><span>SUB QUEST — CORE</span></div>
+      <p class="text-xs mb-1" style="color:var(--text-sec)">[Sub Quest: <span style="color:var(--purple)">Core Tempering</span> has arrived. 3x per week.]</p>
+      <p class="font-sys text-[8px] tracking-wider mb-2" style="color:var(--text-soft)">CORE CHECKS AUTO-CLEAR ONLY AFTER ALL SETS ARE DONE.</p>
+      <div class="space-y-1">`;
+    cq.exercises.forEach((ex,ei)=>{
+      const exD=isExDone(cq,week,day,ei,true);
+      h+=`<div class="flex items-center gap-2 py-1">
+        <div class="quest-checkbox readonly ${exD?'checked':''}" style="width:14px;height:14px;border-color:rgba(139,92,246,.4)" data-ex="${ei}" data-core="1" title="Auto-completes after all core sets are checked" aria-readonly="true"><i class="fas fa-check" style="display:${exD?'block':'none'};font-size:7px"></i></div>
+        <span class="text-xs ${exD?'line-through opacity-40':''}" style="color:var(--text-sec);min-width:120px">${ex.name}</span>
+        <span class="font-sys text-[9px]" style="color:var(--text-dim)">${ex.sets}×${ex.reps}</span>
+        <div class="flex gap-1 ml-auto">`;
+      for(let si=0;si<ex.sets;si++){
+        const k=sck(week,day,ei,si);
+        const d=isDone(k);
+        h+=`<button class="set-btn ${d?'done':''}" data-key="${k}" data-xp="0" style="width:28px;height:28px;font-size:9px;border-color:rgba(139,92,246,.3);${d?'background:var(--purple);border-color:var(--purple)':''}" aria-label="Core set">${d?'<i class="fas fa-check" style="font-size:7px"></i>':si+1}</button>`;
+      }
+      h+=`</div></div>`;
+    });
+    h+=`</div>`;
+    if(cComplete)h+=`<div class="mt-2 text-center"><span class="font-sys text-[10px] font-bold tracking-widest" style="color:var(--green);text-shadow:0 0 8px rgba(34,197,94,.4)">[SUB QUEST COMPLETE]</span></div>`;
+    h+=`</div>`;
+  }
+
+
+  // DIET QUESTS
+  h+=`<div class="sys-panel p-4">
+    <div class="corner-tr"></div><div class="corner-bl"></div>
+    <div class="sys-header"><i class="fas fa-utensils"></i><span>DIET QUEST</span></div>
+    <p class="text-xs mb-3" style="color:var(--text-sec)">[Lean bulk support mission: complete nutrition basics for today's rank.]</p>
+    <div class="grid grid-cols-2 gap-2">`;
+  DIET_QUESTS.forEach(item=>{
+    const done=isDietDone(week,day,item.id);
+    h+=`<button class="diet-btn text-left p-2" data-diet="${item.id}" style="border:1px solid ${done?'rgba(34,197,94,.45)':'var(--border)'};background:${done?'rgba(34,197,94,.08)':'var(--panel-inner)'};cursor:pointer">
+      <div class="flex items-center gap-2"><i class="fas ${item.icon}" style="color:${done?'var(--green)':'var(--cyan)'}"></i><span class="font-sys text-[9px] font-bold tracking-wider" style="color:${done?'var(--green)':'var(--text)'}">${item.name}</span></div>
+      <p class="text-[11px] mt-1" style="color:var(--text-dim)">${item.desc}</p>
+    </button>`;
+  });
+  h+=`</div><div class="mt-3"><div class="flex justify-between mb-1"><span class="font-sys text-[9px]" style="color:var(--text-dim)">DIET PROGRESS</span><span class="font-sys text-[10px]" style="color:var(--green)">${dietProgress}%</span></div><div class="sys-bar" style="height:3px"><div class="sys-bar-fill" style="width:${dietProgress}%;background:linear-gradient(90deg,var(--green),rgba(34,197,94,.7));box-shadow:0 0 8px rgba(34,197,94,.4)"></div></div></div></div>`;
+
+  // WEIGHT LOG
+  const dateStr=getDateStr(week,day);
+  const todayLog=state.weightLog.find(l=>l.date===dateStr);
+  const prog=state.targetWeight>state.startWeight?Math.min(100,Math.max(0,((state.currentWeight-state.startWeight)/(state.targetWeight-state.startWeight))*100)):0;
+
+  h+=`<div class="sys-panel p-4">
+    <div class="corner-tr"></div><div class="corner-bl"></div>
+    <div class="sys-header"><i class="fas fa-database"></i><span>SYSTEM LOG</span></div>
+    <div class="flex items-center justify-between mb-3">
+      <div>
+        <p class="text-sm font-semibold">${todayLog?`Logged: ${todayLog.weight} kg`:'No entry today'}</p>
+        <p class="font-sys text-[9px] mt-0.5" style="color:var(--text-dim)">TARGET: ${state.targetWeight} kg / START: ${state.startWeight} kg</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <input type="number" id="weight-input" step="0.1" value="${state.currentWeight}" class="sys-input" style="width:70px;font-size:13px" placeholder="kg">
+        <button id="log-weight-btn" class="sys-btn text-[9px] py-1.5 px-3">LOG</button>
+      </div>
+    </div>
+    <div class="sys-bar" style="height:6px;border-radius:0"><div class="sys-bar-fill" style="width:${prog}%"></div></div>
+    <p class="font-sys text-[9px] text-center mt-1.5" style="color:var(--text-sec)">${(state.currentWeight-state.startWeight).toFixed(1)} kg gained / ${(state.targetWeight-state.startWeight).toFixed(1)} kg target</p>
+  </div>`;
+
+  return h;
+}
+
+function renderWeek(){
+  const vw=state.viewWeek||getWeekDay().week;
+  const{week:cw,day:cd}=getWeekDay();
+  const phase=getPhase(vw);
+  let h='';
+
+  h+=`<div class="flex items-center justify-between mb-4">
+    <button onclick="changeViewWeek(-1)" class="sys-btn text-[9px] py-1 px-3" ${vw<=1?'disabled style="opacity:.3;pointer-events:none"':''}><i class="fas fa-chevron-left"></i></button>
+    <div class="text-center">
+      <div class="font-sys text-lg font-bold" style="color:var(--cyan);text-shadow:0 0 15px rgba(0,212,255,.3)">WEEK ${vw}</div>
+      <span class="font-sys text-[9px] tracking-widest" style="color:${phase.color}">${phase.name}</span>
+    </div>
+    <button onclick="changeViewWeek(1)" class="sys-btn text-[9px] py-1 px-3" ${vw>=CAMPAIGN_WEEKS?'disabled style="opacity:.3;pointer-events:none"':''}><i class="fas fa-chevron-right"></i></button>
+  </div>`;
+
+  h+=`<div class="sys-panel p-3"><div class="corner-tr"></div><div class="corner-bl"></div>`;
+  SCHEDULE.forEach((qid,di)=>{
+    const q=QUESTS[qid];
+    const pct=qPct(q,vw,di);
+    const isToday=vw===cw&&di===cd;
+    const comp=pct===100&&q.exercises.length>0;
+    h+=`<div class="day-card ${isToday?'active':''} ${comp?'completed':''} mb-2 last:mb-0" onclick="navDay(${vw},${di})">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 flex items-center justify-center" style="color:${q.color}"><i class="fas ${q.icon}"></i></div>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="font-sys text-[9px] font-bold tracking-wider" style="color:var(--text-dim)">${DAY_NAMES[di]}</span>
+            ${isToday?'<span class="font-sys text-[8px] font-bold tracking-wider px-1 py-0.5" style="background:rgba(0,212,255,.15);color:var(--cyan);border:1px solid rgba(0,212,255,.3)">NOW</span>':''}
+            ${comp?'<i class="fas fa-check-circle text-xs" style="color:var(--green)"></i>':''}
+          </div>
+          <p class="text-xs font-semibold truncate">${q.name}</p>
+        </div>
+        <span class="font-sys text-xs font-bold" style="color:${comp?'var(--green)':'var(--text-sec)'}">${pct}%</span>
+      </div>
+      <div class="sys-bar mt-1.5" style="height:2px"><div class="h-full transition-all" style="width:${pct}%;background:${q.color};box-shadow:0 0 4px ${q.color}60"></div></div>
+    </div>`;
+  });
+  h+=`</div>`;
+
+  const dietDays=dietDaysInWeek(vw);
+  const weightDays=weightLogsInWeek(vw);
+  const boss=bossForWeek(vw);
+  const bossReady=bossClearable(vw);
+  const wr=weeklyRank(vw);
+  h+=`<div class="sys-panel p-4 mt-4" style="border-color:${wr.color}">
+    <div class="corner-tr"></div><div class="corner-bl"></div>
+    <div class="sys-header"><i class="fas fa-chart-simple"></i><span>${weeklyReviewTitle(vw)}</span></div>
+    <div class="flex items-center justify-between mb-3">
+      <div>
+        <p class="font-sys text-[10px] tracking-widest" style="color:var(--text-dim)">WEEKLY VERDICT</p>
+        <p class="text-sm" style="color:var(--text-sec)">${weeklyVerdict(vw)}</p>
+      </div>
+      <div class="text-center">
+        <div class="font-sys text-4xl font-black" style="color:${wr.color};text-shadow:0 0 18px ${wr.color}">${wr.rank}</div>
+        <div class="font-sys text-[9px]" style="color:var(--text-dim)">${weeklyScore(vw)}/100</div>
+      </div>
+    </div>
+    <div class="grid grid-cols-3 gap-2 text-center mb-3">
+      <div class="p-2" style="border:1px solid var(--border);background:rgba(0,212,255,.04)"><div class="font-sys text-lg" style="color:var(--cyan)">${weekPct(vw)}%</div><div class="font-sys text-[8px]" style="color:var(--text-dim)">WORKOUT</div></div>
+      <div class="p-2" style="border:1px solid rgba(34,197,94,.15);background:rgba(34,197,94,.04)"><div class="font-sys text-lg" style="color:var(--green)">${dietDays}/7</div><div class="font-sys text-[8px]" style="color:var(--text-dim)">DIET DAYS</div></div>
+      <div class="p-2" style="border:1px solid rgba(245,158,11,.15);background:rgba(245,158,11,.04)"><div class="font-sys text-lg" style="color:var(--amber)">${weightDays}/7</div><div class="font-sys text-[8px]" style="color:var(--text-dim)">LOGS</div></div>
+    </div>
+    <p class="font-sys text-[9px] text-center mb-2" style="color:var(--text-dim)">Review protocol is designed for Friday/rest-day check-in.</p>
+    ${boss?`<div class="mt-3 pt-3 border-t" style="border-color:var(--border)"><div class="flex items-center gap-2"><i class="fas ${boss.icon}" style="color:${bossReady?'var(--green)':'var(--red)'}"></i><span class="font-sys text-[10px] font-bold tracking-widest" style="color:${bossReady?'var(--green)':'var(--red)'}">BOSS: ${boss.name}</span></div><p class="text-xs mt-1" style="color:var(--text-dim)">${boss.req}</p>${bossReady?`<button class="boss-claim sys-btn mt-2 w-full text-[9px] py-2" data-week="${vw}">CLAIM BOSS REWARD +${boss.reward} XP</button>`:`<p class="penalty-text font-sys text-[9px] mt-2">BOSS LOCKED — REQUIREMENTS NOT MET</p>`}</div>`:''}
+  </div>`;
+
+  return h;
+}
+
+function renderCampaign(){
+  const{week:cw}=getWeekDay();
+  let h=`<div class="sys-panel p-4"><div class="corner-tr"></div><div class="corner-bl"></div>
+    <div class="sys-header"><i class="fas fa-map-location-dot"></i><span>CAMPAIGN MAP</span></div>`;
+
+  PHASES.forEach(phase=>{
+    h+=`<div class="mb-4 last:mb-0">
+      <div class="flex items-center gap-2 mb-2">
+        <div class="w-2 h-2" style="background:${phase.color};box-shadow:0 0 6px ${phase.color}"></div>
+        <span class="font-sys text-[10px] font-bold tracking-widest" style="color:${phase.color}">${phase.name}</span>
+        <span class="text-xs" style="color:var(--text-dim)">— ${phase.desc}</span>
+      </div>
+      <div class="grid grid-cols-2 gap-2">`;
+    phase.weeks.forEach(w=>{
+      const pct=weekPct(w);
+      const isCurrent=w===cw;
+      h+=`<div class="day-card ${isCurrent?'active':''}" onclick="state.viewWeek=${w};currentView='week';render()">
+        <div class="flex items-center justify-between mb-1">
+          <span class="font-sys text-[9px] font-bold tracking-wider" style="color:var(--text-dim)">WEEK ${w}</span>
+          ${isCurrent?'<span class="font-sys text-[8px]" style="color:var(--cyan)">NOW</span>':''}
+          ${pct===100?'<i class="fas fa-check-circle text-xs" style="color:var(--green)"></i>':''}
+        </div>
+        <div class="sys-bar" style="height:3px"><div class="h-full" style="width:${pct}%;background:${phase.color};box-shadow:0 0 4px ${phase.color}80"></div></div>
+        <span class="font-sys text-[9px] mt-0.5 block" style="color:var(--text-dim)">${pct}%</span>
+      </div>`;
+    });
+    h+=`</div></div>`;
+  });
+
+
+  h+=`<div class="border-t pt-3 mt-3" style="border-color:var(--border)">
+    <div class="sys-header"><i class="fas fa-dragon"></i><span>YEAR BOSS GATES</span></div>
+    <div class="space-y-2">`;
+  Object.keys(BOSSES).map(Number).sort((a,b)=>a-b).forEach(w=>{
+    const b=BOSSES[w];const ready=bossClearable(w);const claimed=state.xpAwarded&&state.xpAwarded[`BOSS:${w}`];
+    h+=`<div class="day-card ${ready?'completed':''}">
+      <div class="flex items-center gap-3"><i class="fas ${b.icon}" style="color:${ready?'var(--green)':'var(--red)'}"></i><div class="flex-1"><div class="font-sys text-[10px] font-bold tracking-wider" style="color:${ready?'var(--green)':'var(--red)'}">WEEK ${w} — ${b.name}</div><p class="text-xs" style="color:var(--text-dim)">${claimed?'Reward claimed':b.req}</p></div>${ready?'<i class="fas fa-check-circle" style="color:var(--green)"></i>':'<i class="fas fa-lock" style="color:var(--text-dim)"></i>'}</div>
+    </div>`;
+  });
+  h+=`</div></div>`;
+
+  const totalPct=Array.from({length:CAMPAIGN_WEEKS},(_,i)=>weekPct(i+1)).reduce((a,b)=>a+b,0)/CAMPAIGN_WEEKS;
+  h+=`<div class="border-t pt-3 mt-2" style="border-color:var(--border)">
+    <div class="flex justify-between mb-1"><span class="font-sys text-[9px] tracking-wider" style="color:var(--text-dim)">TOTAL PROGRESS</span><span class="font-sys text-[10px] font-bold" style="color:var(--cyan)">${Math.round(totalPct)}%</span></div>
+    <div class="sys-bar" style="height:6px"><div class="sys-bar-fill" style="width:${Math.round(totalPct)}%"></div></div>
+  </div></div>`;
+  return h;
+}
+
+function renderProfile(){
+  const lv=getLevel(state.totalXP);
+  const stats=getStats();
+  const st=calcStreak();
+  const unlocked=checkAch();
+  let h='';
+
+  // Full STATUS window
+  h+=`<div class="sys-panel p-4">
+    <div class="corner-tr"></div><div class="corner-bl"></div>
+    <div class="sys-header"><i class="fas fa-bolt"></i><span>STATUS</span></div>
+    <div class="text-center mb-4">
+      <div class="font-sys text-5xl font-black" style="color:var(--cyan);text-shadow:0 0 30px rgba(0,212,255,.4)">${lv.level}</div>
+      <div class="font-sys text-[10px] tracking-widest mt-1" style="color:var(--text-dim)">LEVEL</div>
+      <div class="mt-2 font-sys text-xs font-bold tracking-wider" style="color:var(--purple);text-shadow:0 0 10px rgba(139,92,246,.4)">JOB: ${getJob(lv.level)}</div>
+      <div class="text-xs mt-1" style="color:var(--text-sec)">TITLE: ${getTitle(lv.level)}</div>
+      <div class="mt-3 max-w-[260px] mx-auto"><div class="sys-bar" style="height:5px"><div class="sys-bar-fill" style="width:${(lv.currentXP/lv.nextLevelXP)*100}%"></div></div><div class="flex justify-between mt-1 font-sys text-[8px]" style="color:var(--text-dim)"><span>${lv.currentXP} XP</span><span>NEXT LV: ${lv.nextLevelXP} XP</span></div></div>
+    </div>
+    <div class="border-t pt-3" style="border-color:var(--border)">
+      ${renderStatsGrid(stats,true)}
+    </div>
+    <div class="border-t pt-3 mt-3 grid grid-cols-3 gap-2 text-center" style="border-color:var(--border)">
+      <div class="p-2" style="background:rgba(245,158,11,.05);border:1px solid rgba(245,158,11,.15)">
+        <div class="font-sys text-lg font-bold" style="color:var(--amber)">${st}</div>
+        <div class="font-sys text-[8px] tracking-wider" style="color:var(--text-dim)">STREAK</div>
+      </div>
+      <div class="p-2" style="background:rgba(34,197,94,.05);border:1px solid rgba(34,197,94,.15)">
+        <div class="font-sys text-lg font-bold" style="color:var(--green)">${allDone()}</div>
+        <div class="font-sys text-[8px] tracking-wider" style="color:var(--text-dim)">SETS</div>
+      </div>
+      <div class="p-2" style="background:rgba(0,212,255,.05);border:1px solid rgba(0,212,255,.15)">
+        <div class="font-sys text-lg font-bold" style="color:var(--cyan)">${state.totalXP}</div>
+        <div class="font-sys text-[8px] tracking-wider" style="color:var(--text-dim)">TOTAL XP</div>
+      </div>
+    </div>
+  </div>`;
+
+  h+=renderLevelPath(lv.level);
+
+  // Weight history chart
+  h+=`<div class="sys-panel p-4">
+    <div class="corner-tr"></div><div class="corner-bl"></div>
+    <div class="sys-header"><i class="fas fa-chart-line"></i><span>WEIGHT HISTORY</span></div>`;
+  if(state.weightLog.length>1){
+    const logs=state.weightLog.slice(-14);
+    const minW=Math.min(...logs.map(l=>l.weight),state.startWeight)-.5;
+    const maxW=Math.max(...logs.map(l=>l.weight),state.targetWeight)+.5;
+    const range=maxW-minW||1;
+    h+=`<div class="flex items-end gap-1 h-20 mb-2">`;
+    logs.forEach(l=>{
+      const h2=Math.max(((l.weight-minW)/range)*100,4);
+      h+=`<div class="flex-1" style="height:${h2}%;background:linear-gradient(to top,var(--cyan),rgba(0,212,255,.4));min-width:6px;box-shadow:0 0 4px rgba(0,212,255,.2)" title="${l.weight}kg"></div>`;
+    });
+    h+=`</div><div class="flex justify-between font-sys text-[8px]" style="color:var(--text-dim)"><span>${logs[0]?.date||''}</span><span>${logs[logs.length-1]?.date||''}</span></div>`;
+  }else{
+    h+=`<p class="text-center py-4 text-xs" style="color:var(--text-dim)">[Insufficient data. Log weight regularly.]</p>`;
+  }
+  h+=`</div>`;
+
+  // Date progress scanner
+  const scanDate=todayDateStr();
+  h+=`<div class="sys-panel p-4">
+    <div class="corner-tr"></div><div class="corner-bl"></div>
+    <div class="sys-header"><i class="fas fa-magnifying-glass-chart"></i><span>DATE PROGRESS SCANNER</span></div>
+    <div class="flex items-center justify-between gap-3">
+      <div>
+        <p class="text-sm font-semibold">Check any protocol date</p>
+        <p class="text-xs" style="color:var(--text-dim)">Select a date to see workout, diet, log, rank, and mission status.</p>
+      </div>
+      <input type="date" id="progress-date" value="${scanDate}" class="sys-input" style="width:135px;font-size:12px">
+    </div>
+    <div id="progress-date-result">${renderDateProgressResult(scanDate)}</div>
+  </div>`;
+
+  // Achievements
+  h+=`<div class="sys-panel p-4">
+    <div class="corner-tr"></div><div class="corner-bl"></div>
+    <div class="sys-header"><i class="fas fa-trophy"></i><span>ACHIEVEMENTS</span></div>
+    <div class="space-y-2">`;
+  ACHIEVEMENTS.forEach(a=>{
+    const u=unlocked.includes(a.id);
+    h+=`<div class="ach-card ${u?'unlocked':'locked'}">
+      <div class="w-8 h-8 flex items-center justify-center" style="background:${u?'rgba(0,212,255,.1)':'var(--border)'};color:${u?'var(--cyan)':'var(--text-dim)'}"><i class="fas ${a.icon}"></i></div>
+      <div><p class="font-sys text-[10px] font-bold tracking-wider">${a.name}</p><p class="text-xs" style="color:var(--text-dim)">${a.desc}</p></div>
+      ${u?'<i class="fas fa-check ml-auto" style="color:var(--green)"></i>':''}
+    </div>`;
+  });
+  h+=`</div></div>`;
+
+  // Settings
+  h+=`<div class="sys-panel sys-panel-red p-4">
+    <div class="corner-tr"></div><div class="corner-bl"></div>
+    <div class="sys-header sys-header-red"><i class="fas fa-gear"></i><span>SETTINGS</span></div>
+    <div class="space-y-3">
+      <div class="flex items-center justify-between"><span class="text-sm">Start Date</span><input type="date" id="edit-start" value="${state.startDate||''}" class="sys-input" style="width:130px"></div>
+      <div class="flex items-center justify-between"><span class="text-sm">Target Weight</span><input type="number" id="edit-target" value="${state.targetWeight}" step="0.1" class="sys-input" style="width:80px"></div>
+      <button id="save-settings" class="sys-btn w-full text-[9px] py-2">SAVE</button>
+      <div class="grid grid-cols-2 gap-2">
+        <button id="export-data-btn" class="sys-btn text-[9px] py-2 px-2"><i class="fas fa-file-export mr-1"></i>BACKUP</button>
+        <button id="import-data-btn" class="sys-btn text-[9px] py-2 px-2"><i class="fas fa-file-import mr-1"></i>RESTORE</button>
+      </div>
+      <input type="file" id="import-data-file" accept="application/json,.json" style="display:none">
+      <p class="text-xs leading-snug" style="color:var(--text-dim)">Backup saves your progress as a JSON file. Restore replaces the current browser progress with the selected backup.</p>
+      <button id="reset-btn" class="w-full text-xs py-2 font-sys font-bold tracking-wider" style="border:1px solid var(--red);color:var(--red);background:transparent;cursor:pointer;transition:all .2s" onmouseover="this.style.background='rgba(239,68,68,.1)'" onmouseout="this.style.background='transparent'">RESET ALL DATA</button>
+    </div>
+  </div>`;
+
+  return h;
+}
+
+// ========== EVENTS ==========
+function bindEvents(){
+  document.querySelectorAll('.set-btn').forEach(btn=>{
+    btn.addEventListener('click',function(e){
+      e.stopPropagation();
+      const key=this.dataset.key;
+      const xp=Number(this.dataset.xp)||0;
+      if(isDone(key)){delete state.completedSets[key];saveState();render();return}
+      state.completedSets[key]=true;
+      if(xp>0)awardXPOnce(`SET:${key}`,xp,this);
+      const m=key.match(/W(\d+)(?:C)?D(\d+)E(\d+)S(\d+)/);
+      if(m){
+        const[,w,d,ei]=m;
+        const isCore=key.includes('CD');
+        const q=isCore?QUESTS.core:QUESTS[SCHEDULE[parseInt(d)]];
+        const exId=`EX:${isCore?'C':''}W${w}D${d}E${ei}`;
+        const qId=`QUEST:${isCore?'C':''}W${w}D${d}`;
+        if(q&&isExDone(q,parseInt(w),parseInt(d),parseInt(ei),isCore)){
+          if(awardXPOnce(exId,0))toast(`${q.exercises[parseInt(ei)].name} complete!`,'fa-check-circle','var(--green)');
+        }
+        if(q&&isQDone(q,parseInt(w),parseInt(d),isCore)){
+          const b=isCore?15:30;
+          if(awardXPOnce(qId,b))setTimeout(()=>celebrate('QUEST COMPLETE',`${q.name} — +${b} XP bonus`),300);
+        }
+      }
+      saveState();render();
+    });
+  });
+
+  // Exercise checkboxes are read-only progress indicators.
+  // Users must complete each set button; exercises auto-complete when all sets are done.
+
+
+
+  document.querySelectorAll('.daily-clear').forEach(btn=>{
+    btn.addEventListener('click',function(e){
+      e.stopPropagation();
+      const w=parseInt(this.dataset.week),d=parseInt(this.dataset.day);
+      const score=dailyScore(w,d);
+      const rank=rankFromScore(score);
+      if(!canClearDaily(w,d)){toast('Reach A Rank to clear the mission','fa-lock','var(--red)');return}
+      const reward=dailyClearReward(rank);
+      if(awardXPOnce(dailyClearKey(w,d),reward,this)){
+        celebrate(`${rank.rank} RANK`,`${rank.label} — Daily Mission Cleared +${reward} XP`);
+      }else{
+        toast('Daily mission already cleared','fa-lock','var(--amber)');
+      }
+      saveState();render();
+    });
+  });
+
+
+  document.querySelectorAll('.diet-btn').forEach(btn=>{
+    btn.addEventListener('click',function(e){
+      e.stopPropagation();
+      const{week,day}=getWeekDay();
+      const id=this.dataset.diet;
+      const k=dietKey(week,day,id);
+      state.dietLog=state.dietLog||{};
+      if(state.dietLog[k]){delete state.dietLog[k];toast('Diet item unchecked','fa-utensils','var(--amber)')}
+      else{state.dietLog[k]=true;if(awardXPOnce(`DIET:${k}`,5,this))toast('Diet quest updated +5 XP','fa-utensils','var(--green)');else toast('Diet quest updated','fa-utensils','var(--green)')}
+      saveState();render();
+    });
+  });
+
+  document.querySelectorAll('.boss-claim').forEach(btn=>{
+    btn.addEventListener('click',function(e){
+      e.stopPropagation();
+      const w=parseInt(this.dataset.week);
+      const b=bossForWeek(w);
+      if(!b||!bossClearable(w)){toast('Boss requirements not met','fa-lock','var(--red)');return}
+      if(awardXPOnce(`BOSS:${w}`,b.reward,this))celebrate('BOSS DEFEATED',`${b.name} — +${b.reward} XP`);
+      else toast('Boss reward already claimed','fa-lock','var(--amber)');
+      saveState();render();
+    });
+  });
+
+  const logBtn=document.getElementById('log-weight-btn');
+  if(logBtn)logBtn.addEventListener('click',()=>{
+    const inp=document.getElementById('weight-input');
+    const w=parseFloat(inp.value);
+    if(!w||w<30||w>200){toast('Invalid weight entry','fa-triangle-exclamation','var(--red)');return}
+    const{week,day}=getWeekDay();
+    const ds=getDateStr(week,day);
+    const ei=state.weightLog.findIndex(l=>l.date===ds);
+    const isNewEntry=ei<0;
+    if(ei>=0)state.weightLog[ei].weight=w;else state.weightLog.push({date:ds,weight:w});
+    state.currentWeight=w;
+    const rewarded=awardXPOnce(`WEIGHT:${ds}`,10);
+    saveState();
+    if(rewarded)toast(`Weight logged: ${w} kg — +10 XP`,'fa-database','var(--cyan)');
+    else toast(isNewEntry?`Weight logged: ${w} kg`:`Weight updated: ${w} kg — no extra XP`,'fa-database','var(--amber)');
+    render();
+  });
+
+  const progressDate=document.getElementById('progress-date');
+  if(progressDate)progressDate.addEventListener('change',()=>{
+    const result=document.getElementById('progress-date-result');
+    if(result)result.innerHTML=renderDateProgressResult(progressDate.value);
+  });
+
+  const saveBtn=document.getElementById('save-settings');
+  if(saveBtn)saveBtn.addEventListener('click',()=>{
+    const sd=document.getElementById('edit-start').value;
+    const tw=parseFloat(document.getElementById('edit-target').value);
+    if(sd)state.startDate=sd;if(tw)state.targetWeight=tw;saveState();
+    toast('Settings saved','fa-gear','var(--cyan)');render();
+  });
+
+  const exportBtn=document.getElementById('export-data-btn');
+  if(exportBtn)exportBtn.addEventListener('click',exportProgress);
+
+  const importBtn=document.getElementById('import-data-btn');
+  const importFile=document.getElementById('import-data-file');
+  if(importBtn&&importFile){
+    importBtn.addEventListener('click',()=>importFile.click());
+    importFile.addEventListener('change',()=>{importProgress(importFile.files&&importFile.files[0]);importFile.value=''});
+  }
+
+  const resetBtn=document.getElementById('reset-btn');
+  if(resetBtn)resetBtn.addEventListener('click',()=>{
+    const o=document.createElement('div');o.className='sys-overlay';
+    o.innerHTML=`<div class="sys-panel p-6 text-center" style="max-width:300px"><div class="corner-tr"></div><div class="corner-bl"></div>
+      <div class="sys-header sys-header-red justify-center"><i class="fas fa-triangle-exclamation"></i><span>WARNING</span></div>
+      <p class="text-sm mb-4" style="color:var(--text-sec)">[All data will be erased. This action cannot be undone.]</p>
+      <div class="flex gap-3">
+        <button id="cancel-rst" class="sys-btn flex-1 text-[9px] py-2">CANCEL</button>
+        <button id="confirm-rst" class="flex-1 text-[9px] py-2 font-bold" style="background:var(--red);border-color:var(--red);color:#fff">ERASE</button>
+      </div></div>`;
+    document.body.appendChild(o);
+    document.getElementById('cancel-rst').onclick=()=>o.remove();
+    document.getElementById('confirm-rst').onclick=()=>{localStorage.removeItem('sys_hunter');state={...DEFAULT_STATE};currentView='today';o.remove();render()};
+  });
+
+  document.querySelectorAll('#bottom-nav .nav-btn').forEach(btn=>{
+    btn.addEventListener('click',function(){currentView=this.dataset.view;document.querySelectorAll('#bottom-nav .nav-btn').forEach(b=>b.classList.remove('active'));this.classList.add('active');render()});
+  });
+}
+
+// ========== NAV HELPERS ==========
+window.changeViewWeek=function(d){const{week}=getWeekDay();if(!state.viewWeek)state.viewWeek=week;state.viewWeek=Math.max(1,Math.min(CAMPAIGN_WEEKS,state.viewWeek+d));render()};
+window.navDay=function(w,d){state.viewWeek=w;currentView='today';document.querySelectorAll('#bottom-nav .nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.view==='today'));render()};
+
+// ========== INIT ==========
+initAmbient();
+render();
+</script>
+</body>
+</html>
