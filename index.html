@@ -153,7 +153,27 @@ body::after{content:'';position:fixed;inset:0;background:radial-gradient(ellipse
 ::-webkit-scrollbar-thumb{background:var(--cyan-dim);border-radius:2px}
 
 @media(min-width:768px){.mobile-only{display:none!important}}
+
+/* PWA safe-area support for iPhone Home Screen mode */
+@supports (padding: max(0px)) {
+  body { padding-top: env(safe-area-inset-top); }
+  #bottom-nav { padding-bottom: env(safe-area-inset-bottom); }
+}
+
 </style>
+
+<!-- PWA / iPhone Home Screen Optimization -->
+<meta name="theme-color" content="#04060e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="THE SYSTEM">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="application-name" content="THE SYSTEM">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icons/icon-512.png">
+
 </head>
 <body>
 <div class="scanlines"></div>
@@ -319,10 +339,10 @@ function saveState(){localStorage.setItem('sys_hunter',JSON.stringify(state))}
 
 function backupFileName(){
   const ds=new Date().toISOString().slice(0,10);
-  return `quest-forge-backup-${ds}.json`;
+  return `the-system-backup-${ds}.json`;
 }
 function exportProgress(){
-  const payload={app:'Quest Forge',version:'year-campaign-foundation',exportedAt:new Date().toISOString(),state};
+  const payload={app:'THE SYSTEM',version:'year-campaign-foundation',exportedAt:new Date().toISOString(),state};
   const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
   const url=URL.createObjectURL(blob);
   const a=document.createElement('a');
@@ -1334,5 +1354,17 @@ window.navDay=function(w,d){state.viewWeek=w;currentView='today';document.queryS
 initAmbient();
 render();
 </script>
+
+<script>
+// PWA service worker registration
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./service-worker.js').catch(function (err) {
+      console.warn('Service worker registration failed:', err);
+    });
+  });
+}
+</script>
+
 </body>
 </html>
