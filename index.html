@@ -332,10 +332,41 @@ const BOSSES=(()=>{
 })();
 
 // ========== STATE ==========
-const DEFAULT_STATE={startDate:null,startWeight:67,currentWeight:67,targetWeight:71.5,weightLog:[],dietLog:{},completedSets:{},xpAwarded:{},totalXP:0,streak:0,lastActiveDate:null,viewWeek:null,setupDone:false};
+const DEFAULT_STATE={startDate:null,startWeight:67,currentWeight:67,targetWeight:71.5,weightLog:[],dietLog:{},completedSets:{},xpAwarded:{},totalXP:0,streak:0,lastActiveDate:null,viewWeek:null,setupDone:false,lastBackupAt:null,backupReminderDismissedAt:null};
 let state=loadState();
 function loadState(){try{const s=JSON.parse(localStorage.getItem('sys_hunter'));return s?{...DEFAULT_STATE,...s}:{...DEFAULT_STATE}}catch{return{...DEFAULT_STATE}}}
 function saveState(){localStorage.setItem('sys_hunter',JSON.stringify(state))}
+function daysBetween(a,b){const x=new Date(a);const y=new Date(b);x.setHours(0,0,0,0);y.setHours(0,0,0,0);return Math.floor((y-x)/864e5)}
+function lastBackupBaseDate(){return state.lastBackupAt||state.startDate||new Date().toISOString()}
+function getBackupAgeDays(){return Math.max(0,daysBetween(lastBackupBaseDate(),new Date()))}
+function getDismissAgeDays(){return state.backupReminderDismissedAt?Math.max(0,daysBetween(state.backupReminderDismissedAt,new Date())):999}
+function shouldShowBackupReminder(){return state.setupDone&&getBackupAgeDays()>=7&&getDismissAgeDays()>=7}
+function backupStatusText(){
+  if(state.lastBackupAt){const d=getBackupAgeDays();return d===0?'Last backup: today':`Last backup: ${d} day${d===1?'':'s'} ago`}
+  const d=getBackupAgeDays();return d>=7?`No backup exported for ${d} days`:'No backup exported yet';
+}
+function dismissBackupReminder(){state.backupReminderDismissedAt=new Date().toISOString();saveState();const o=document.getElementById('backup-reminder-overlay');if(o)o.remove()}
+function showBackupReminder(){
+  if(document.getElementById('backup-reminder-overlay'))return;
+  const age=getBackupAgeDays();
+  const o=document.createElement('div');o.id='backup-reminder-overlay';o.className='sys-overlay';
+  o.innerHTML=`<div class="sys-panel p-6" style="max-width:340px;width:90%"><div class="corner-tr"></div><div class="corner-bl"></div>
+    <div class="sys-header justify-center"><i class="fas fa-shield-halved"></i><span>BACKUP REMINDER</span></div>
+    <div class="text-center mb-4">
+      <div class="text-3xl mb-3" style="color:var(--amber);filter:drop-shadow(0 0 14px rgba(245,158,11,.35))"><i class="fas fa-database"></i></div>
+      <p class="text-sm font-semibold">Your progress has not been backed up for ${age} day${age===1?'':'s'}.</p>
+      <p class="text-xs leading-snug mt-2" style="color:var(--text-sec)">Export a backup file and save it to iCloud Drive / Files. You can also close this reminder; it will return after 7 days if no backup is created.</p>
+    </div>
+    <div class="grid grid-cols-2 gap-3">
+      <button id="backup-remind-later" class="sys-btn text-[9px] py-2">LATER</button>
+      <button id="backup-remind-now" class="sys-btn text-[9px] py-2">BACKUP NOW</button>
+    </div>
+  </div>`;
+  document.body.appendChild(o);
+  document.getElementById('backup-remind-later').onclick=dismissBackupReminder;
+  document.getElementById('backup-remind-now').onclick=()=>{exportProgress();o.remove()};
+}
+function checkBackupReminder(){if(shouldShowBackupReminder())setTimeout(showBackupReminder,700)}
 
 function backupFileName(){
   const ds=new Date().toISOString().slice(0,10);
@@ -352,6 +383,9 @@ function exportProgress(){
   a.click();
   a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),1000);
+  state.lastBackupAt=new Date().toISOString();
+  state.backupReminderDismissedAt=null;
+  saveState();
   toast('Backup file created','fa-file-export','var(--cyan)');
 }
 function sanitizeImportedState(raw){
@@ -734,6 +768,7 @@ function render(){
   h+=`</main>`;
   app.innerHTML=h;
   bindEvents();
+  checkBackupReminder();
 }
 
 function renderSetup(app){
@@ -1199,7 +1234,13 @@ function renderProfile(){
         <button id="import-data-btn" class="sys-btn text-[9px] py-2 px-2"><i class="fas fa-file-import mr-1"></i>RESTORE</button>
       </div>
       <input type="file" id="import-data-file" accept="application/json,.json" style="display:none">
-      <p class="text-xs leading-snug" style="color:var(--text-dim)">Backup saves your progress as a JSON file. Restore replaces the current browser progress with the selected backup.</p>
+      <div class="p-3" style="background:rgba(0,212,255,.04);border:1px solid var(--border)">
+        <div class="flex items-center justify-between gap-3">
+          <span class="font-sys text-[9px] tracking-wider" style="color:var(--cyan)">BACKUP STATUS</span>
+          <span class="font-sys text-[9px]" style="color:${getBackupAgeDays()>=7?'var(--amber)':'var(--text-sec)'}">${backupStatusText()}</span>
+        </div>
+        <p class="text-xs leading-snug mt-2" style="color:var(--text-sec)">A reminder appears every 7 days if no backup is exported. Closing it delays the reminder for another 7 days.</p>
+      </div>
       <button id="reset-btn" class="w-full text-xs py-2 font-sys font-bold tracking-wider" style="border:1px solid var(--red);color:var(--red);background:transparent;cursor:pointer;transition:all .2s" onmouseover="this.style.background='rgba(239,68,68,.1)'" onmouseout="this.style.background='transparent'">RESET ALL DATA</button>
     </div>
   </div>`;
